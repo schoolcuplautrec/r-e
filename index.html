@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Révision Bac Français</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --ink2: #3a3a5c;
+    --muted: #7a7a9a;
+    --bg: #f8f7f4;
+    --bg2: #ffffff;
+    --border: #e2e0d8;
+    --gold: #c9a84c;
+    --gold-light: #f5ecd4;
+    --blue: #2d6a9f;
+    --blue-light: #e8f1f9;
+    --green: #2d7a5f;
+    --green-light: #e4f3ed;
+    --red: #a83232;
+    --red-light: #faeaea;
+    --shadow: 0 2px 12px rgba(26,26,46,0.08);
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Source Sans 3', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+
+  /* LAYOUT */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar { width: 260px; background: var(--ink); position: fixed; top: 0; left: 0; height: 100vh; overflow-y: auto; z-index: 100; display: flex; flex-direction: column; }
+  .main { margin-left: 260px; flex: 1; padding: 2rem; max-width: 900px; }
+
+  /* SIDEBAR */
+  .sidebar-header { padding: 1.5rem 1.25rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .sidebar-header h1 { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .sidebar-header p { color: rgba(255,255,255,0.45); font-size: 11px; margin-top: 3px; }
+  .sidebar-section { padding: 0.75rem 1.25rem 0.4rem; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.35); font-weight: 600; }
+  .sidebar-btn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 1.25rem; border: none; background: transparent; color: rgba(255,255,255,0.65); font-size: 12.5px; font-family: 'Source Sans 3', sans-serif; cursor: pointer; text-align: left; transition: all 0.15s; }
+  .sidebar-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .sidebar-btn.active { background: rgba(201,168,76,0.18); color: var(--gold); }
+  .sidebar-btn .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+  .sidebar-btn.active .dot { background: var(--gold); }
+  .sidebar-mode { display: flex; flex-direction: column; gap: 2px; padding: 0.5rem 1rem 1rem; }
+  .mode-btn { padding: 8px 12px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12); background: transparent; color: rgba(255,255,255,0.6); font-size: 12px; font-family: 'Source Sans 3', sans-serif; cursor: pointer; transition: all 0.15s; text-align: left; }
+  .mode-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .mode-btn.active { background: var(--gold); color: var(--ink); border-color: var(--gold); font-weight: 600; }
+
+  /* PAGES */
+  .page { display: none; animation: fadeUp 0.25s ease; }
+  .page.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* FICHE */
+  .fiche-hero { background: var(--ink); border-radius: var(--radius); padding: 1.5rem 1.75rem; margin-bottom: 1.25rem; position: relative; overflow: hidden; }
+  .fiche-hero::before { content: ''; position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; background: var(--gold); opacity: 0.07; border-radius: 50%; }
+  .fiche-hero .seq-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); font-weight: 600; margin-bottom: 6px; }
+  .fiche-hero h2 { font-family: 'Playfair Display', serif; color: #fff; font-size: 22px; font-weight: 700; line-height: 1.2; margin-bottom: 4px; }
+  .fiche-hero .meta { color: rgba(255,255,255,0.5); font-size: 12.5px; }
+  .problematique { background: var(--gold-light); border-left: 3px solid var(--gold); border-radius: 0 var(--radius) var(--radius) 0; padding: 10px 14px; margin-bottom: 1.25rem; font-size: 13.5px; color: #5a4010; line-height: 1.5; }
+  .problematique strong { font-weight: 600; color: var(--ink); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; }
+  .card h3 { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+  .card p, .card li { font-size: 13.5px; line-height: 1.65; color: var(--ink2); }
+  .card ul { padding-left: 1.1em; }
+  .card li { margin-bottom: 4px; }
+  .card.full { grid-column: 1 / -1; }
+  .mvt { border-left: 2px solid var(--blue); padding-left: 12px; margin-bottom: 10px; }
+  .mvt-title { font-size: 13px; font-weight: 600; color: var(--blue); margin-bottom: 3px; }
+  .mvt p { font-size: 13px; color: var(--ink2); line-height: 1.6; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 20px; margin: 2px 2px 2px 0; font-weight: 500; }
+  .tag-blue { background: var(--blue-light); color: var(--blue); }
+  .tag-green { background: var(--green-light); color: var(--green); }
+  .tag-gold { background: var(--gold-light); color: #7a5c10; }
+  .tag-red { background: var(--red-light); color: var(--red); }
+  .quote-block { border-left: 2px solid var(--border); padding: 8px 12px; margin: 10px 0; font-style: italic; font-size: 13px; color: var(--muted); line-height: 1.65; }
+  blockquote.texte { background: var(--bg); border-radius: var(--radius); padding: 1rem 1.25rem; font-style: italic; font-size: 13.5px; line-height: 1.8; color: var(--ink2); margin-bottom: 12px; border: 1px solid var(--border); white-space: pre-line; }
+
+  /* QCM */
+  .qcm-header { margin-bottom: 1.5rem; }
+  .qcm-header h2 { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--ink); margin-bottom: 4px; }
+  .qcm-header p { font-size: 13px; color: var(--muted); }
+  .question-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
+  .question-card .q-num { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+  .question-card .q-text { font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 12px; line-height: 1.45; }
+  .options { display: flex; flex-direction: column; gap: 6px; }
+  .opt-btn { padding: 9px 14px; border-radius: 7px; border: 1.5px solid var(--border); background: transparent; color: var(--ink2); font-size: 13.5px; font-family: 'Source Sans 3', sans-serif; cursor: pointer; text-align: left; transition: all 0.15s; }
+  .opt-btn:hover:not(.disabled) { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+  .opt-btn.correct { border-color: var(--green); background: var(--green-light); color: var(--green); font-weight: 600; }
+  .opt-btn.wrong { border-color: var(--red); background: var(--red-light); color: var(--red); }
+  .opt-btn.disabled { cursor: default; pointer-events: none; }
+  .explanation { margin-top: 10px; font-size: 13px; color: var(--green); background: var(--green-light); border-radius: 7px; padding: 8px 12px; display: none; line-height: 1.5; }
+  .explanation.show { display: block; }
+  .explanation.wrong-exp { color: var(--red); background: var(--red-light); }
+  .qcm-score { background: var(--ink); color: #fff; border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; display: none; }
+  .qcm-score h3 { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--gold); margin-bottom: 4px; }
+  .qcm-score p { font-size: 13.5px; color: rgba(255,255,255,0.7); }
+  .btn { padding: 9px 20px; border-radius: 8px; border: none; cursor: pointer; font-size: 13.5px; font-family: 'Source Sans 3', sans-serif; font-weight: 600; transition: all 0.15s; }
+  .btn-primary { background: var(--gold); color: var(--ink); }
+  .btn-primary:hover { background: #b8973e; }
+  .btn-secondary { background: transparent; border: 1.5px solid var(--border); color: var(--ink2); }
+  .btn-secondary:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* COMMENTAIRE */
+  .exercice-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
+  .exercice-card h3 { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+  .exercice-card p { font-size: 13.5px; color: var(--ink2); line-height: 1.65; }
+  .step-list { counter-reset: step; list-style: none; padding: 0; }
+  .step-list li { counter-increment: step; display: flex; gap: 12px; margin-bottom: 12px; align-items: flex-start; }
+  .step-list li::before { content: counter(step); min-width: 24px; height: 24px; background: var(--gold); color: var(--ink); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+  .step-list li p { font-size: 13.5px; color: var(--ink2); line-height: 1.6; }
+  .step-list li strong { color: var(--ink); font-weight: 600; }
+  .plan-box { background: var(--blue-light); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 10px; }
+  .plan-box h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--blue); margin-bottom: 8px; font-weight: 600; }
+  .plan-box ul { padding-left: 1.1em; }
+  .plan-box li { font-size: 13.5px; color: var(--ink2); margin-bottom: 4px; line-height: 1.55; }
+  .plan-box li strong { color: var(--ink); }
+  textarea.user-input { width: 100%; min-height: 120px; border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; font-family: 'Source Sans 3', sans-serif; color: var(--ink); background: var(--bg); resize: vertical; outline: none; transition: border-color 0.15s; }
+  textarea.user-input:focus { border-color: var(--blue); }
+
+  /* ORAL */
+  .oral-question { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
+  .oral-question .q-badge { display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 8px; border-radius: 20px; margin-bottom: 8px; font-weight: 600; }
+  .badge-intro { background: var(--blue-light); color: var(--blue); }
+  .badge-analyse { background: var(--gold-light); color: #7a5c10; }
+  .badge-ouverture { background: var(--green-light); color: var(--green); }
+  .oral-question .question { font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 10px; line-height: 1.45; }
+  .answer-area { display: none; margin-top: 10px; }
+  .answer-area.show { display: block; }
+  .answer-box { background: var(--bg); border-radius: 8px; padding: 12px 14px; border: 1px solid var(--border); }
+  .answer-box h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); font-weight: 600; margin-bottom: 6px; }
+  .answer-box p, .answer-box li { font-size: 13px; color: var(--ink2); line-height: 1.6; }
+  .answer-box ul { padding-left: 1.1em; }
+  .answer-box li { margin-bottom: 3px; }
+  .toggle-answer { background: transparent; border: 1.5px solid var(--border); border-radius: 7px; padding: 6px 14px; font-size: 12.5px; font-family: 'Source Sans 3', sans-serif; color: var(--muted); cursor: pointer; transition: all 0.15s; }
+  .toggle-answer:hover { border-color: var(--blue); color: var(--blue); }
+  .tips-box { background: var(--gold-light); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1rem; border-left: 3px solid var(--gold); }
+  .tips-box h3 { font-size: 13px; font-weight: 600; color: #7a5c10; margin-bottom: 8px; }
+  .tips-box ul { padding-left: 1.1em; }
+  .tips-box li { font-size: 13px; color: #5a4010; line-height: 1.6; margin-bottom: 4px; }
+
+  /* NAV TABS */
+  .mode-tabs { display: flex; gap: 6px; margin-bottom: 1.5rem; }
+  .tab-btn { padding: 8px 16px; border-radius: 8px; border: 1.5px solid var(--border); background: transparent; color: var(--muted); font-size: 13px; font-family: 'Source Sans 3', sans-serif; cursor: pointer; transition: all 0.15s; font-weight: 500; }
+  .tab-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .tab-btn.active { background: var(--ink); color: var(--gold); border-color: var(--ink); }
+  .progress-bar { height: 3px; background: var(--border); border-radius: 3px; margin-bottom: 1.5rem; }
+  .progress-fill { height: 100%; background: var(--gold); border-radius: 3px; transition: width 0.4s ease; }
+
+  /* HOME */
+  .home-hero { text-align: center; padding: 3rem 1rem 2rem; }
+  .home-hero h1 { font-family: 'Playfair Display', serif; font-size: 32px; color: var(--ink); font-weight: 700; margin-bottom: 8px; }
+  .home-hero p { font-size: 15px; color: var(--muted); max-width: 500px; margin: 0 auto; line-height: 1.6; }
+  .home-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 2rem; }
+  .home-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; cursor: pointer; transition: all 0.2s; }
+  .home-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--gold); }
+  .home-card .icon { font-size: 24px; margin-bottom: 8px; }
+  .home-card h3 { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .home-card p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .seq-header { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); padding: 0.75rem 0 0.25rem; font-weight: 600; }
+
+  /* ORAL RECORDER */
+  .rec-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
+  .rec-card h3 { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .rec-question-text { font-size: 15px; font-weight: 500; color: var(--ink); line-height: 1.4; margin-bottom: 12px; background: var(--gold-light); border-radius: 8px; padding: 10px 14px; border-left: 3px solid var(--gold); }
+  .rec-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .rec-btn { display: flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 8px; border: none; cursor: pointer; font-size: 13.5px; font-family: 'Source Sans 3', sans-serif; font-weight: 600; transition: all 0.2s; }
+  .rec-btn-record { background: var(--red); color: #fff; }
+  .rec-btn-record:hover { background: #8c2020; }
+  .rec-btn-stop { background: var(--ink); color: #fff; }
+  .rec-btn-stop:hover { background: #000; }
+  .rec-btn-play { background: var(--blue); color: #fff; }
+  .rec-btn-play:hover { background: #1c5280; }
+  .rec-btn-analyse { background: var(--green); color: #fff; }
+  .rec-btn-analyse:hover { background: #1d6348; }
+  .rec-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .rec-status { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: blink 1s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+  .transcript-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--ink2); line-height: 1.65; min-height: 60px; margin-bottom: 10px; white-space: pre-wrap; font-style: italic; }
+  .ai-feedback { border-radius: var(--radius); overflow: hidden; margin-top: 10px; }
+  .ai-feedback-header { background: var(--ink); color: var(--gold); padding: 8px 14px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .ai-feedback-body { background: var(--bg2); border: 1px solid var(--border); border-top: none; padding: 12px 14px; }
+  .ai-feedback-body p { font-size: 13.5px; color: var(--ink2); line-height: 1.7; white-space: pre-wrap; }
+  .score-badge { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; font-size: 14px; font-weight: 700; margin-left: auto; }
+  .score-excellent { background: var(--green-light); color: var(--green); }
+  .score-bien { background: var(--blue-light); color: var(--blue); }
+  .score-moyen { background: var(--gold-light); color: #7a5c10; }
+  .score-insuffisant { background: var(--red-light); color: var(--red); }
+  .q-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .q-nav-btn { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--border); background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; }
+  .q-nav-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .q-nav-btn.active-q { border-color: var(--gold); background: var(--gold); color: var(--ink); }
+  .q-nav-btn.done-q { border-color: var(--green); color: var(--green); }
+  .q-type-badge { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 9px; border-radius: 20px; font-weight: 600; margin-bottom: 8px; display: inline-block; }
+  .type-intro { background: var(--blue-light); color: var(--blue); }
+  .type-lecture { background: var(--gold-light); color: #7a5c10; }
+  .type-analyse { background: var(--green-light); color: var(--green); }
+  .type-ouverture { background: var(--red-light); color: var(--red); }
+  .type-procede { background: #f0ebf8; color: #6b3fa0; }
+  .loading-dots span { animation: ldot 1.2s infinite; display: inline-block; }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes ldot { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+  .hint-box { background: var(--blue-light); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 13px; color: var(--blue); display: none; }
+  .hint-box.show { display: block; }
+
+  @media(max-width: 700px) {
+    .sidebar { width: 100%; height: auto; position: relative; }
+    .main { margin-left: 0; padding: 1rem; }
+    .app { flex-direction: column; }
+    .grid-2, .grid-3, .home-cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <h1>Révision Bac Français</h1>
+    <p>9 textes • 3 modes</p>
+  </div>
+  <div style="padding: 0.5rem 1rem; display: flex; flex-direction: column; gap: 4px;">
+    <button class="mode-btn active" onclick="setMode('fiche')">📖 Fiche de révision</button>
+    <button class="mode-btn" onclick="setMode('qcm')">✅ QCM</button>
+    <button class="mode-btn" onclick="setMode('commentaire')">✍️ Commentaire</button>
+    <button class="mode-btn" onclick="setMode('oral')">🎤 Oral du bac</button>
+  </div>
+  <div class="sidebar-section">Poésie XIXe–XXe</div>
+  <button class="sidebar-btn active" onclick="selectText(0)"><span class="dot"></span>Sensation — Rimbaud</button>
+  <button class="sidebar-btn" onclick="selectText(1)"><span class="dot"></span>Le Mal — Rimbaud</button>
+  <button class="sidebar-btn" onclick="selectText(2)"><span class="dot"></span>Transsibérien — Cendrars</button>
+  <div class="sidebar-section">Littérature d'idées</div>
+  <button class="sidebar-btn" onclick="selectText(3)"><span class="dot"></span>Le Loup et le Chien</button>
+  <button class="sidebar-btn" onclick="selectText(4)"><span class="dot"></span>Apostrophe au peuple</button>
+  <button class="sidebar-btn" onclick="selectText(5)"><span class="dot"></span>Les Bêtes — La Boétie</button>
+  <button class="sidebar-btn" onclick="selectText(6)"><span class="dot"></span>Lettre Merteuil — Laclos</button>
+  <div class="sidebar-section">Roman — Manon Lescaut</div>
+  <button class="sidebar-btn" onclick="selectText(7)"><span class="dot"></span>La Rencontre</button>
+  <button class="sidebar-btn" onclick="selectText(8)"><span class="dot"></span>La Mort de Manon</button>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- FICHE MODE -->
+<div id="mode-fiche" class="page active"></div>
+
+<!-- QCM MODE -->
+<div id="mode-qcm" class="page"></div>
+
+<!-- COMMENTAIRE MODE -->
+<div id="mode-commentaire" class="page"></div>
+
+<!-- ORAL MODE -->
+<div id="mode-oral" class="page"></div>
+
+</main>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const TEXTS = [
+  {
+    id: 0,
+    title: "Sensation",
+    author: "Arthur Rimbaud",
+    seq: "Séquence Poésie — XIXe siècle",
+    meta: "Mars 1870 • Sonnet en 2 strophes • Rimbaud a 15 ans",
+    tags: ["Lyrique","Sensoriel","Rêveur"],
+    tagColors: ["blue","green","gold"],
+    problematique: "En quoi ce court récit d'une évasion champêtre exprime-t-il la plénitude du poète dans la nature ? / Comment Rimbaud renouvelle-t-il le lyrisme ?",
+    contexte: "Adolescent rebelle, Rimbaud a fait plusieurs fugues. Dans ce poème très court composé de deux quatrains en rimes croisées, il imagine son errance heureuse dans la nature. Il envoie ce poème à Théodore de Banville, espérant être publié. Le titre « Sensation » indique qu'il rêve aux sensations de liberté et de plénitude qu'il vivra au contact du monde.",
+    texte: `Par les soirs bleus d'été, j'irai dans les sentiers,
+Picoté par les blés, fouler l'herbe menue :
+Rêveur, j'en sentirai la fraîcheur à mes pieds.
+Je laisserai le vent baigner ma tête nue.
+
+Je ne parlerai pas, je ne penserai rien :
+Mais l'amour infini me montera dans l'âme,
+Et j'irai loin, bien loin, comme un bohémien,
+Par la Nature, – heureux comme avec une femme.`,
+    mouvements: [
+      { titre: "I. Une promenade champêtre (quatrain 1) — le poète en harmonie avec la nature", texte: "Le CCL « par les soirs bleus d'été » inscrit le poème dans la temporalité. Métaphore « soirs bleus » = calme et apaisement. Verbes au futur (« irai », « sentirai », « laisserai ») = récit d'une fugue à venir, projet certain. Synesthésies : toucher (blés, herbe), vue (bleu), vent. Lexique de petitesse (« picoté », « menue », « sentiers ») = poésie simple, dépouillée. Le corps s'abandonne aux sensations : pieds sur terre, tête nue au vent = antithèse corps/esprit." },
+      { titre: "II. Amour envers la nature (quatrain 2) — dissolution du moi et plénitude", texte: "Parallélisme de construction + double négation (v.5) = état méditatif, suspension hors du temps. Le « mais » adversatif crée une hyperbole de l'extase. L'amour infini monte dans l'âme = ascension spirituelle. Allitération en M (montera, âme). La Nature personnifiée par la majuscule et comparée à une femme = féminisation, divinisation. Comparaison avec le bohémien = vagabond, nomade, marginal. « Loin, bien loin » + assonance en [in] = errance infinie, fugue sans fin." }
+    ],
+    procedes: ["Futur de projection (j'irai, sentirai, laisserai) : récit d'une fugue à venir","Double négation (v.5) : dissolution du moi rationnel, méditation","Allitération en [r] (rêveur, fraîcheur) : équilibre et fluidité","Comparaison : « comme un bohémien » → nomadisme, marginalité","Métaphore liquide : le vent qui « baigne » → fluidité, abandon","Majuscule à Nature : personnification et divinisation"],
+    idees: ["Un hymne à la sensation : le corps tout entier s'ouvre à la nature","Le futur : programme de vie du poète voyant, pas simple nostalgie","La nature divinisée et féminisée : fusion spirituelle et sensuelle","Poésie de la simplicité contre la poésie parnassienne sophistiquée","Le bohémien : figure de la liberté marginale et du vagabondage"],
+    citation: "« Je ne parlerai pas, je ne penserai rien : / Mais l'amour infini me montera dans l'âme »",
+    analyse_citation: "La double négation efface la conscience rationnelle ; le « mais » adversatif ouvre sur l'infini du sentiment. C'est parce qu'il ne pense plus que l'amour peut monter : la nature remplace la raison.",
+    qcm: [
+      { q: "En quelle année Rimbaud a-t-il écrit Sensation ?", opts: ["1868","1870","1872","1875"], correct: 1, exp: "Rimbaud écrit Sensation en mars 1870, à seulement 15 ans, alors qu'il est encore lycéen à Charleville." },
+      { q: "Quel temps verbal domine dans le poème et quelle est sa valeur ?", opts: ["Le présent de vérité générale","Le passé composé du souvenir","Le futur de la projection et du désir","L'imparfait de la durée"], correct: 2, exp: "Le futur (j'irai, j'en sentirai, je laisserai...) exprime un désir projeté, un programme de vie, une aspiration à la fusion avec la nature." },
+      { q: "À quoi Rimbaud compare-t-il son errance dans le dernier vers ?", opts: ["À un soldatà un poète","À un bohémien heureux avec une femme","À un enfant dans les champs","À un voyageur solitaire"], correct: 1, exp: "« comme un bohémien » → liberté et errance ; « heureux comme avec une femme » → fusion sensuelle avec la nature." },
+      { q: "Que signifie la double négation au vers 5 (« je ne parlerai pas, je ne penserai rien ») ?", opts: ["Le poète est triste","Le poète efface son moi pour se fondre dans la nature","Le poète veut dormir","Le poète refuse de communiquer"], correct: 1, exp: "La double négation marque la dissolution du moi rationnel. C'est seulement en se taisant et en ne pensant plus que l'amour infini peut monter dans l'âme." },
+      { q: "Quel parcours est associé à ce texte au bac ?", opts: ["Défendre et entretenir la liberté","Émotions poétiques, poésie et mémoire","Le personnage de roman","L'apologue et la fable"], correct: 1, exp: "Les poèmes de Rimbaud s'inscrivent dans la séquence Poésie XIXe–XXe siècle, sur les émotions et la poésie comme accès au monde sensible." }
+    ],
+    plan_commentaire: [
+      { axe: "I. Une promenade sensorielle : le corps en fusion avec la nature", ss: ["Le CCL temporel + le futur de projection : programme d'une fugue à venir","Synesthésies et lexique de petitesse : la nature accueillie dans toute sa douceur","Le vent qui 'baigne' : métaphore liquide, abandon et fluidité du corps"] },
+      { axe: "II. La dissolution du moi et l'amour universel : vers une poétique du voyant", ss: ["La double négation : effacement de la conscience rationnelle","L'amour infini : ascension spirituelle par la nature (majuscule + féminisation)","Le bohémien heureux : la marginalité comme programme de vie poétique"] }
+    ],
+    oral_questions: [
+      { type: "intro", q: "Présentez le texte en situant l'auteur, l'œuvre et la problématique.", rep: ["Rimbaud, 1854-1891, poète maudit. Sensation, mars 1870, dans les Cahiers de Douai.", "Poème de jeunesse : Rimbaud a 15 ans, rêve d'évasion.", "Problématique : comment le poète exprime-t-il la fusion du corps et de l'âme avec la nature ?"] },
+      { type: "analyse", q: "Analysez le rôle du futur dans le poème.", rep: ["9 futurs → projection d'un désir, pas d'un souvenir.","Effet programme : Rimbaud se dessine un mode de vie.","Contraste avec le présent d'écriture → la nature est encore une aspiration, pas une réalité."] },
+      { type: "analyse", q: "Que signifie la comparaison finale « heureux comme avec une femme » ?", rep: ["La nature prend la place de la femme aimée : relation sensuelle et intime.","La nature est une présence chaude, douce, enveloppante.","Annonce de la poétique rimbaldienne : le monde sensible comme seule vérité."] },
+      { type: "ouverture", q: "Proposez une ouverture vers un autre texte du corpus.", rep: ["Vers Le Mal de Rimbaud : même corpus, mais la nature y est blessée par la guerre.","Vers Rousseau (Rêveries du promeneur solitaire) : même fusion avec la nature.","Vers Cendrars (Transsibérien) : même désir d'errance, mais dans la modernité urbaine."] }
+    ]
+  },
+  {
+    id: 1,
+    title: "Le Mal",
+    author: "Arthur Rimbaud",
+    seq: "Séquence Poésie — XIXe siècle",
+    meta: "1870, Les Cahiers de Douai • Sonnet (ABAB ABAB CCD EDE)",
+    tags: ["Satirique","Révolte","Pathétique"],
+    tagColors: ["red","red","gold"],
+    problematique: "En quoi ce poème satirique est-il l'incarnation d'une double révolte, contre la guerre et contre la religion ?",
+    contexte: "Le jeune Rimbaud a vu de près les combats du Second Empire et développé une haine viscérale. Ce texte de la révolte montre le mépris de Napoléon III et constitue une critique virulente de la religion. Le sonnet repose sur le décalage entre l'horreur des combats et l'inaction d'une Église enfermée dans la vanité.",
+    texte: `Tandis que les crachats rouges de la mitraille
+Sifflent tout le jour par l'infini du ciel bleu ;
+Qu'écarlates ou verts, près du Roi qui les raille,
+Croulent les bataillons en masse dans le feu ;
+
+Tandis qu'une folie épouvantable broie
+Et fait de cent milliers d'hommes un tas fumant ;
+- Pauvres morts ! dans l'été, dans l'herbe, dans ta joie,
+Nature ! ô toi qui fis ces hommes saintement !… –
+
+Il est un Dieu qui rit aux nappes damassées
+Des autels, à l'encens, aux grands calices d'or ;
+Qui dans le bercement des hosannah s'endort,
+
+Et se réveille, quand des mères, ramassées
+Dans l'angoisse, et pleurant sous leur vieux bonnet noir,
+Lui donnent un gros sou lié dans leur mouchoir !`,
+    mouvements: [
+      { titre: "I. Peinture des horreurs de la guerre (quatrains)", texte: "3 subordonnées de temps en anaphore de « tandis que » = antinomie guerre/Dieu oisif. Métaphore + allitérations en [r] : « crachats rouges de la mitraille » = violence et mépris. Hyperboles : « tout le jour », « infini », « cent milliers d'hommes un tas fumant ». Contraste rouge/bleu : guerre/Nature. Déshumanisation par métonymie des couleurs d'uniformes. Au v.5, « folie » à la césure personnifiée broie. Tiret aux v.7-8 : rupture pathétique, apostrophe à la Nature, « Pauvres morts ! » = indignation. Nature personnifiée en divinité maternelle souillée par la guerre." },
+      { titre: "II. Satire d'un Dieu indifférent et cupide (tercets)", texte: "« Un Dieu » (article indéfini) = déconsidération du Dieu catholique. Rime riche « d'or »/« s'endort » = collusion richesse/paresse divine. CL de la richesse : damassées, calices, encens. Dieu « rit » comme le Roi qui « raille » = collusion pouvoir/Église. Assonances en [en] = chant soporifique. Retournement : « Et se réveille » = effet de surprise. Contre-rejet de « ramassées » = contraction physique des mères. Antithèse « damassées »/« ramassées » = luxe contre souffrance. Mères : vieux bonnet noir (deuil + pauvreté), gros sou dans mouchoir = tout donner à Dieu qui préfère l'or." }
+    ],
+    procedes: ["Anaphore de « tandis que » : structure de la double dénonciation","Métaphore : « crachats rouges de la mitraille » + allitérations en [r]","Rime riche « d'or »/« s'endort » : richesse et paresse divine","Antithèse « damassées »/« ramassées » : luxe contre deuil des mères","Ironie : Dieu « rit », « s'endort », « se réveille » au denier des pauvres","Apostrophe à la Nature (tiret) : divinité maternelle blessée"],
+    idees: ["Double dénonciation : guerre (politique) ET religion, intimement liées","Dieu complice des puissants, réveillé par l'argent des pauvres","Nature = seule vraie divinité maternelle face à un Dieu indifférent","Polysémie de « crachats » : balles + mépris des dirigeants pour les soldats","La guerre enrichit l'Église : l'encens = fumée des champs de bataille"],
+    citation: "« Il est un Dieu qui rit aux nappes damassées / Des autels [...] Qui dans le bercement des hosannah s'endort »",
+    analyse_citation: "L'article indéfini (« un Dieu ») déconsidère le Dieu catholique. La rime riche « d'or »/« s'endort » révèle l'essentiel : ce Dieu s'endort dans ses ors pendant que les hommes meurent.",
+    qcm: [
+      { q: "Quelle forme poétique Rimbaud utilise-t-il pour Le Mal ?", opts: ["Une ode en strophes libres","Un poème en prose","Un sonnet à la structure classique","Un dizain"], correct: 2, exp: "Le Mal est un sonnet (14 vers) : 2 quatrains ABAB + 2 tercets CCD EDE. Rimbaud utilise la forme classique pour mieux subvertir son contenu." },
+      { q: "Quel événement historique a inspiré ce poème ?", opts: ["La Révolution française","La guerre franco-prussienne de 1870","La Première Guerre mondiale","La Commune de Paris"], correct: 1, exp: "Rimbaud écrit en 1870 pendant la guerre franco-prussienne, qui voit la défaite de la France et la chute du Second Empire. Il a 15-16 ans." },
+      { q: "Comment Rimbaud dépeint-il Dieu dans les tercets ?", opts: ["Comme un Dieu vengeur et terrible","Comme un Dieu absent et indifférent","Comme un bourgeois qui rit lors des cérémonies et dort pendant les hosannahs","Comme un Dieu miséricordieux"], correct: 2, exp: "Dieu « rit », « s'endort » = personnification ironique et satirique. Il est à l'aise dans les luxueux ors de l'Église et insensible aux souffrances humaines." },
+      { q: "Quelle figure de style domine l'image « crachats rouges de la mitraille » ?", opts: ["Une personnification","Une métaphore","Une hyperbole","Une litote"], correct: 1, exp: "C'est une métaphore : les balles de mitraille sont comparées à des crachats rouges. La violence est rendue visuellement révoltante et humiliante." },
+      { q: "Quel contraste central structure les tercets ?", opts: ["La ville vs la campagne","La jeunesse vs la vieillesse","L'or des autels vs l'obole des mères pauvres","La guerre vs la paix"], correct: 2, exp: "L'antithèse entre les « nappes damassées », « calices d'or » et le « gros sou lié dans un mouchoir » dénonce l'inégalité face à Dieu et la complicité de l'Église avec les riches." }
+    ],
+    plan_commentaire: [
+      { axe: "I. La peinture hyperbolique de la guerre : un tableau de l'horreur", ss: ["L'anaphore de 'tandis que' : le temps de la guerre contre l'inaction divine","Les métaphores violentes : 'crachats rouges', déshumanisation par la couleur","L'apostrophe à la Nature : seule divinité sensible et blessée"] },
+      { axe: "II. La satire virulente de Dieu et de l'Église : ironie et indignation morale", ss: ["Un Dieu endormi dans ses ors : rime 'd'or'/'s'endort' + personnification satirique","L'antithèse 'damassées'/'ramassées' : luxe contre deuil des mères","Le réveil de Dieu au denier des pauvres : ironie cinglante, complicité Église/riches"] }
+    ],
+    oral_questions: [
+      { type: "intro", q: "Situez Le Mal dans l'œuvre de Rimbaud et présentez sa problématique.", rep: ["Rimbaud, 1870, Cahiers de Douai. 15-16 ans. Contexte : guerre franco-prussienne.","Double dénonciation : la folie meurtrière de la guerre ET l'hypocrisie religieuse.","Problématique : comment le sonnet devient-il une arme de révolte morale ?"] },
+      { type: "analyse", q: "Montrez comment Rimbaud construit une satire de Dieu.", rep: ["Personnification : Dieu rit, s'endort, se réveille → traitement satirique, presque comique.","Antithèse ors / gros sou → Dieu du côté des riches et des puissants.","Le réveil au moment de l'obole : ironie cruelle, Dieu n'est sensible qu'à l'argent."] },
+      { type: "analyse", q: "Quel est le rôle de la Nature dans le poème ?", rep: ["La Nature est apostrophée directement (tiret, majuscule) → présence vivante.","Elle a « fait ces hommes saintement » → elle est blessée par la guerre des hommes.","Opposition avec Dieu : la Nature est maternelle et souffre ; Dieu est indifférent."] },
+      { type: "ouverture", q: "Faites un lien avec un autre texte du corpus ou de la littérature.", rep: ["Hugo, Les Châtiments : même révolte politique et satirique contre le pouvoir.","Sensation de Rimbaud : même Nature, mais sereine vs ici mutilée.","Wilfred Owen, poèmes de guerre 1914-18 : même dénonciation de la boucherie."] }
+    ]
+  },
+  {
+    id: 2,
+    title: "La Prose du Transsibérien",
+    author: "Blaise Cendrars",
+    seq: "Séquence Poésie — XXe siècle — LL n°8",
+    meta: "1913 • Poème moderniste, vers libres, simultanéisme",
+    tags: ["Lyrique","Épique","Moderniste"],
+    tagColors: ["blue","gold","green"],
+    problematique: "Comment Cendrars, à travers le souvenir de son adolescence à Moscou, construit-il une poétique de l'errance et de la modernité ?",
+    contexte: "Blaise Cendrars (Frédéric-Louis Sauser) : écrivain suisse et aventurier, fréquente Apollinaire, Delaunay, Chagall. La Prose du Transsibérien : 447 vers libres, inspiré d'un trajet Moscou-Chine, publié en format accordéon de 2m de hauteur avec les couleurs de Sonia Delaunay. Mélange autobiographie, voyage métaphorique, réflexion sur la création poétique.",
+    texte: `En ce temps-là j'étais en mon adolescence
+J'avais à peine seize ans et je ne me souvenais déjà plus de mon enfance
+J'étais à 16 000 lieues du lieu de ma naissance
+J'étais à Moscou, dans la ville aux mille et trois clochers et aux sept gares
+Et je n'avais pas assez des sept gares et des mille et trois tours
+Car mon adolescence était si ardente et si folle
+Que mon cœur, tour à tour, brûlait comme le temple d'Éphèse ou comme la Place Rouge de Moscou quand le soleil se couche.
+
+Le Kremlin était comme un immense gâteau tartare
+Croustillé d'or,
+Avec les grandes amandes des cathédrales toutes blanches
+Et l'or mielleux des cloches…
+
+J'avais faim
+Et tous les jours et toutes les femmes dans les cafés et tous les verres
+J'aurais voulu les boire et les casser
+Et toutes les vitrines et toutes les rues
+Et toutes les maisons et toutes les vies`,
+    mouvements: [
+      { titre: "I. v.1-11 — Souvenir du poète adolescent et début du voyage", texte: "Récit rétrospectif : pronoms de 1ère personne + imparfait. « En ce temps-là » évasif = ouverture de conte. Indications temporelles (adolescence, 16 ans, enfance). Paradoxe : « je ne me souvenais déjà plus » = maturité précoce. Hyperboles spatiales (16 000 lieues, mille et trois clochers, sept gares). Répétitions en chiasme des gares/tours. Anaphores de « j'étais » = effet de monotonie du train. Métaphore du feu : « ardente et si folle » + comparaisons avec Temple d'Éphèse et Place Rouge = cœur embrasé. « Mauvais poète » = paradoxe : celui qui n'allait pas jusqu'au bout écrit un grand poème." },
+      { titre: "II. v.12-24 — Moscou transformée par l'écriture : entre onirisme et réalisme", texte: "Métaphore pâtissière du Kremlin : « gâteau tartare croustillé d'or » = vision enfantine et synesthésique (goût + vue). Allitérations en [m]. Or répété = idéalisation de la ville. Mélange des époques (vieux moine / pigeons du Saint-Esprit). « Mes mains s'envolaient avec des bruissements d'albatros » = référence à Baudelaire, le poète dans les hautes sphères. « Soif » puis « faim » = désir de tout connaître." },
+      { titre: "III. v.25-32 — La faim de tout : poème moderne et violent", texte: "Retour du refrain « mauvais poète » = tonalité mélancolique, rythme du train. Anaphore de « tous/toutes » = boulimie existentielle, désir d'absorber le monde. Verbes d'actions violentes (boire, casser) = violence du désir créateur. Énumération des éléments de la ville moderne : cafés, rues, vitrines, fiacres, pavés. Allitérations en [l] et [r] = vrombissement. Tourbillon = résumé du mouvement moderne." }
+    ],
+    procedes: ["Anaphore de « tous/toutes » : boulimie existentielle et désir de totalité","Métaphore pâtissière du Kremlin : vision subjective et synesthésique","Vers libres : rythme du train, élans et saccades, absence de ponctuation","Paradoxe du mauvais poète (refrain) : celui qui n'allait pas au bout écrit un grand poème","Mélange des temps et des espaces : simultanéisme moderniste","Référence à l'albatros de Baudelaire : le poète dans les hautes sphères"],
+    idees: ["L'adolescence ardente et folle comme moteur de la création poétique","Moscou comestible : la ville perçue par les sens d'un adolescent affamé","La faim et la soif : métaphores du désir créateur et de la quête de totalité","Le simultanéisme : tout à la fois, espaces et temps mêlés","Lien avec Rimbaud : même fougue adolescente, mais Cendrars va vers la modernité urbaine"],
+    citation: "« J'avais faim / Et tous les jours et toutes les femmes dans les cafés et tous les verres / J'aurais voulu les boire et les casser »",
+    analyse_citation: "L'anaphore de « tous/toutes » + les verbes d'action violente (boire, casser) = boulimie existentielle. La faim n'est pas seulement physique : c'est la métaphore d'une soif de totalité, propre au poète moderne.",
+    qcm: [
+      { q: "En quelle année La Prose du Transsibérien a-t-elle été publiée ?", opts: ["1900","1913","1920","1935"], correct: 1, exp: "La Prose du Transsibérien est publiée en 1913, avec des couleurs de Sonia Delaunay, dans un format accordéon révolutionnaire pour l'époque." },
+      { q: "Quel mouvement littéraire et artistique représente ce texte ?", opts: ["Le symbolisme","Le surréalisme","Le simultanéisme et l'avant-garde moderniste","Le naturalisme"], correct: 2, exp: "Cendrars représente le simultanéisme : tout arrive en même temps, les sens, les espaces, les temps se mêlent dans une expérience totale du monde." },
+      { q: "À quoi Cendrars compare-t-il le Kremlin ?", opts: ["À un palais royal","À un immense gâteau tartare croustillé d'or","À une forteresse de pierre grise","À un temple antique"], correct: 1, exp: "La métaphore du gâteau (« croustillé d'or », « amandes des cathédrales », « or mielleux ») transforme Moscou en une ville comestible, perçue par les sens d'un adolescent affamé." },
+      { q: "Quelle figure de style domine la fin du texte (« tous les jours, toutes les femmes... ») ?", opts: ["La métaphore","L'hyperbole","L'anaphore et l'accumulation","L'oxymore"], correct: 2, exp: "L'anaphore de « tous / toutes » + la liste accumulative créent un effet de boulimie existentielle : le poète veut tout absorber, tout posséder, tout vivre à la fois." },
+      { q: "Que représente le Transsibérien dans le poème ?", opts: ["Un simple mode de transport","Un symbole de la modernité industrielle et de l'errance créatrice","Un souvenir d'enfance douloureux","Un lieu de rencontre amoureuse"], correct: 1, exp: "Le Transsibérien est le symbole de la vitesse, de la modernité et du voyage initiatique. Le train = la poésie moderne, en mouvement perpétuel." }
+    ],
+    plan_commentaire: [
+      { axe: "I. L'adolescence ardente : une Moscou subjective et dévorante", ss: ["Hyperboles spatiales et paradoxe de l'oubli précoce : démesure du vécu adolescent","La métaphore pâtissière du Kremlin : vision synesthésique et enfantine de la ville","Le cœur embrasé : comparaisons avec le Temple d'Éphèse et la Place Rouge"] },
+      { axe: "II. La faim de tout : poétique de l'errance et de la création moderne", ss: ["Le paradoxe du 'mauvais poète' : refrain mélancolique + autoportrait en creux","L'anaphore de 'tous/toutes' : boulimie existentielle comme moteur poétique","Le conditionnel passé 'j'aurais voulu' : le désir irréalisé comme source de création"] }
+    ],
+    oral_questions: [
+      { type: "intro", q: "Présentez Cendrars et situez ce texte dans la modernité poétique.", rep: ["Blaise Cendrars (1887-1961), poète de l'avant-garde. La Prose du Transsibérien, 1913.","Contexte : effervescence artistique à Paris (cubisme, futurisme, Apollinaire).","Ce texte rompt avec la versification classique : vers libres, accumulation, simultanéisme."] },
+      { type: "analyse", q: "Montrez que la ville de Moscou est perçue de façon subjective et déformante.", rep: ["Hyperboles : mille et trois clochers, sept gares, 16 000 lieues → démesure subjective.","Métaphore du gâteau : la perception d'un adolescent affamé déforme la réalité.","Les couleurs (or, blanc) et les matières (croustillé, mielleux) → synesthésies."] },
+      { type: "analyse", q: "Analysez la « faim » dans le texte : qu'est-ce que Cendrars veut dire ?", rep: ["Sens littéral : faim physique d'un adolescent loin de chez lui.","Sens métaphorique : faim de vivre, de créer, d'absorber le monde.","Verbes d'action (boire, casser) → violence du désir créateur."] },
+      { type: "ouverture", q: "Proposez un lien avec Rimbaud.", rep: ["Sensation : même errance, même désir de fusion avec le monde.","Mais Rimbaud aspire à la nature, Cendrars à la ville moderne.","Les deux partagent la figure du voyageur-poète en quête de totalité."] }
+    ]
+  },
+  {
+    id: 3,
+    title: "Le Loup et le Chien",
+    author: "Jean de La Fontaine",
+    seq: "Séquence Littérature d'idées — LL n°4",
+    meta: "Fables, Livre I, 1668 • Fable en vers mêlés",
+    tags: ["Didactique","Ironique","Allégorique"],
+    tagColors: ["gold","green","blue"],
+    problematique: "Comment La Fontaine, à travers cette fable au dialogue théâtralisé, défend-il une conception absolue de la liberté contre les séductions de la servitude confortable ?",
+    contexte: "Jean de La Fontaine, Fables Livre I (1668), dédiées au Dauphin. Parcours 'Défendre et entretenir la liberté'. La fable s'inspire de la lettre VII de Phèdre. L'apologue est un genre bref à double niveau : récit allégorique + morale (implicite ou explicite). Contexte : la cour de Louis XIV, où la liberté se marchande contre la faveur royale.",
+    texte: `Un Loup n'avait que les os et la peau ;
+Tant les Chiens faisaient bonne garde.
+Ce Loup rencontre un Dogue aussi puissant que beau,
+Gras, poli, qui s'était fourvoyé par mégarde.
+
+L'attaquer, le mettre en quartiers,
+Sire Loup l'eût fait volontiers.
+Mais il fallait livrer bataille
+Et le Mâtin était de taille À se défendre hardiment.
+Le Loup donc l'aborde humblement,
+Entre en propos, et lui fait compliment
+Sur son embonpoint, qu'il admire.
+
+— Il ne tiendra qu'à vous, beau sire,
+D'être aussi gras que moi, lui repartit le Chien.
+Quittez les bois, vous ferez bien :
+Vos pareils y sont misérables [...] Suivez-moi ; vous aurez un bien meilleur destin.
+
+— Chemin faisant il vit le col du Chien, pelé :
+— Qu'est-ce là ? lui dit-il. — Rien. — Quoi ? rien ? — Peu de chose.
+— Mais encor ? — Le collier dont je suis attaché [...]
+— Attaché ? dit le Loup : vous ne courez donc pas
+Où vous voulez ? — Il importe si bien, que de tous vos repas
+Je ne veux en aucune sorte,
+Et ne voudrais pas même à ce prix un trésor.
+Cela dit, maître Loup s'enfuit, et court encor.`,
+    mouvements: [
+      { titre: "I. Portrait en contraste : deux figures allégoriques (v.1-11)", texte: "Présentation antithétique immédiate : Loup décharné ('n'avait que les os et la peau') vs Chien 'gras, poli'. Cause implicite : les chiens de garde empêchent le Loup de se nourrir = société hostile à la liberté. Le Loup voudrait attaquer mais ne peut pas (prudence) → il 'aborde humblement'. Ironie : le Loup libre est forcé à l'humilité. Contraste physique = contraste moral : maigreur = liberté, embonpoint = servitude. Formule laudative du Chien : 'beau sire' = rhétorique courtisane." },
+      { titre: "II. Le discours de séduction : la servitude présentée comme idéal (v.12-26)", texte: "Prise de parole du Chien = discours rhétorique : promesse de bien-être, éloge du service. Impératif conseil : 'Quittez les bois, vous ferez bien'. Misérabilisme de la liberté : 'Vos pareils y sont misérables'. Promesse hyperbolique : 'un bien meilleur destin'. Le Loup 'se forge une félicité' = illusion, chimérique. Détails concrets et séduisants : nourriture, caresses du maître, restes de volailles. Le Chien ne mentionne pas le collier = omission révélatrice." },
+      { titre: "III. La révélation et la fuite : la liberté comme valeur absolue (v.27-fin)", texte: "Ellipse temporelle : 'chemin faisant' = la conversation se poursuit, un détail accroche le regard. Le col pelé : détail physique = révélation symbolique de la servitude. Stichomythie haletante : Qu'est-ce là ? / Rien / Quoi ? rien ? / Peu de chose / Mais encor ? → dévoilement progressif par les euphémismes gênés du Chien. Mot fatal : 'attaché' → question lapidaire du Loup : 'vous ne courez donc pas / Où vous voulez ?' Réponse du Loup : discours indirect libre + refus absolu. Chute : vers court + 'court encor' → mouvement perpétuel de la liberté." }
+    ],
+    procedes: ["Antithèse physique initiale : Loup décharné / Chien gras = contraste moral liberté/servitude","Stichomythie révélatrice : répliques ultra-courtes + euphémismes du Chien ('rien', 'peu de chose')","Euphémismes + réticences du Chien : il cache instinctivement sa honte","Ellipse du collier dans le discours du Chien : omission signifiante","Chute brève 'Cela dit, maître Loup s'enfuit, et court encor' : mouvement = liberté","Morale implicite (incarnée dans l'action) plutôt qu'explicite"],
+    idees: ["L'apologue comme argumentation indirecte et plaisante : le récit fait la démonstration","La servitude volontaire par attrait du confort : La Boétie mis en images","La liberté = valeur absolue, indivisible : elle ne se négocie pas","Critique voilée de la cour de Louis XIV : le Chien = le courtisan","Le silence du Chien sur le collier = métaphore de l'autocensure des serviteurs","La fuite du Loup : pas une peur, une décision = liberté active"],
+    citation: "« Il importe si bien, que de tous vos repas / Je ne veux en aucune sorte, / Et ne voudrais pas même à ce prix un trésor. »",
+    analyse_citation: "La structure adversative ('si bien que') + le refus total ('en aucune sorte') + l'hyperbole finale ('un trésor') montrent que la liberté est une valeur absolue et non négociable. Le Loup préfère la faim à la servitude.",
+    qcm: [
+      { q: "Que symbolise le Chien dans la fable ?", opts: ["La liberté sauvage et dangereuse","La servitude confortable et dorée","La trahison et la ruse","La richesse des nobles"], correct: 1, exp: "Le Chien représente l'homme qui a renoncé à sa liberté en échange de confort, nourriture et sécurité. Il est attaché à son maître par un collier." },
+      { q: "Quel détail physique révèle la vérité de la condition du Chien ?", opts: ["Ses yeux tristes","Son poil terne","Son col pelé par le collier","Sa démarche lente"], correct: 2, exp: "Le « col pelé » révèle que le Chien est attaché par un collier. Ce détail physique est le symbole visible de sa servitude. C'est le retournement de la fable." },
+      { q: "Quelle figure de style organise le dialogue final entre le Loup et le Chien ?", opts: ["L'anaphore","La stichomythie (répliques très courtes qui s'enchaînent)","Le monologue intérieur","L'alexandrin régulier"], correct: 1, exp: "La stichomythie (échange de répliques très courtes : Rien / Quoi ? rien ? / Peu de chose / Mais encor ?) crée une tension dramatique et met en valeur la révélation progressive." },
+      { q: "Quelle est la morale implicite de la fable ?", opts: ["Mieux vaut être riche et servile que libre et pauvre","La liberté vaut plus que le confort, même au prix de la faim","Il faut savoir négocier avec son maître","La ruse est plus forte que la force"], correct: 1, exp: "La morale n'est pas explicitement énoncée mais incarnée dans l'action du Loup qui préfère fuir dans la misère plutôt qu'accepter la servitude." },
+      { q: "En quoi cette fable s'inscrit-elle dans le parcours « Défendre et entretenir la liberté » ?", opts: ["Elle montre que la liberté est impossible","Elle illustre que la liberté est un luxe réservé aux riches","Elle démontre par l'exemple que la liberté est un bien supérieur à tout confort","Elle critique ceux qui refusent d'obéir"], correct: 2, exp: "La Fontaine défend ici la liberté comme valeur absolue, via l'apologue (récit plaisant à visée argumentative). Le Loup incarne le refus de la servitude volontaire évoquée par La Boétie." }
+    ],
+    plan_commentaire: [
+      { axe: "I. Un apologue plaisant : le récit allégorique au service de l'argumentation", ss: ["L'antithèse physique initiale : un contraste immédiatement lisible","Le dialogue théâtralisé : stichomythie et euphémismes révélateurs","La chute : brièveté et mouvement = la liberté incarnée"] },
+      { axe: "II. La liberté, valeur absolue et indivisible", ss: ["La servitude masquée : le discours séduisant du Chien + omission du collier","La révélation : le détail physique comme symbole de la servitude consentie","Le refus du Loup : la liberté ne se négocie pas, même contre un trésor"] }
+    ],
+    oral_questions: [
+      { type: "intro", q: "Situez la fable dans le parcours littéraire et présentez sa structure.", rep: ["La Fontaine, Fables Livre I, 1668. Parcours : Défendre et entretenir la liberté.","Fable = apologue : récit bref + morale. Héritage d'Ésope et Phèdre.","Structure en 3 temps : présentation / tentation / révélation et fuite."] },
+      { type: "analyse", q: "Analysez le rôle du dialogue dans la fable.", rep: ["Dialogue = échange de valeurs : le Chien vend le confort, le Loup défend la liberté.","Stichomythie finale : la révélation s'accélère, le rythme mimé la découverte.","Euphémismes du Chien (rien, peu de chose) → il tente de minimiser sa servitude."] },
+      { type: "analyse", q: "En quoi le Loup est-il une figure de La Boétie ?", rep: ["Le Loup incarne le refus de la servitude volontaire.","Il refuse le confort qui vient avec la perte de liberté, exactement comme le prône La Boétie.","La fuite finale = « être résolu à ne plus servir » selon l'Apostrophe au peuple."] },
+      { type: "ouverture", q: "Faites un lien avec La Boétie (Apostrophe au peuple ou Les Bêtes).", rep: ["Les Bêtes : les animaux (poisson, éléphant, cheval) préfèrent mourir que de servir, comme le Loup.","Apostrophe : La Boétie interpelle le peuple comme La Fontaine interpelle son lecteur.","Les deux textes usent de l'analogie avec l'animal pour argumenter en faveur de la liberté."] }
+    ]
+  },
+  {
+    id: 4,
+    title: "L'Apostrophe au peuple",
+    author: "Étienne de La Boétie",
+    seq: "Séquence Littérature d'idées — LL n°6",
+    meta: "Discours de la servitude volontaire, 1577 • Prose argumentative",
+    tags: ["Révolte","Délibératif","Pathétique"],
+    tagColors: ["red","gold","blue"],
+    problematique: "Comment La Boétie incite-t-il les hommes à se libérer du joug du tyran ?",
+    contexte: "Étienne de La Boétie (1530-1563), poète et philosophe, conseiller au Parlement de Bordeaux, ami de Montaigne. En 1548, à 18 ans, il écrit le Discours de la servitude volontaire. L'extrait se situe à la fin : après le constat paradoxal de la servitude volontaire, La Boétie change de ton et laisse éclater son indignation en exhortant les peuples à agir.",
+    texte: `Pauvres gens et misérables peuples insensés, nations obstinées dans votre mal et aveugles en votre bien ! Vous vous laissez ravir sous vos propres yeux le plus beau et le plus clair de votre revenu. Vous laissez piller vos champs, voler vos maisons et les dépouiller des meubles anciens de vos pères ! [...]
+
+Celui qui a si grande maîtrise sur vous n'a que deux yeux, n'a que deux mains, n'a qu'un corps et n'a rien de plus que ce que possède le dernier des hommes dans l'immense nombre infini de nos villes, sinon l'avantage que vous lui donnez de vous détruire. D'où a-t-il pris tous ces yeux dont il vous surveille, si ce n'est par vous qui les lui donnez ? Comment a-t-il tant de mains pour vous frapper, s'il ne les prend pas de vous ? [...]
+
+Vous semez vos récoltes afin qu'il les ravage. Vous meublez et remplissez vos maisons afin de lui donner de quoi piller. Vous nourrissez vos filles afin qu'il ait son soûl de luxure. Vous nourrissez vos enfants afin qu'au meilleur cas, il les entraîne dans ses guerres [...] Soyez résolus à ne plus servir, et vous serez libres.`,
+    mouvements: [
+      { titre: "1. Une adresse accusatrice au peuple (l.1-6)", texte: "Apostrophe directe : passage à la 2e personne = rupture avec la forme impersonnelle. Ton ample et emphatique par l'exclamation. D'abord « pauvres et misérables » = empathie ; puis « insensés, opiniâtres, aveugles » = accusation forte. Antithèse bien/mal. Le peuple manque de lucidité. Verbe « laisser » = passivité consentie. 4 infinitifs en gradation : dépossession progressive (champs, maisons, meubles). Allusion aux aïeux = priver le peuple de sa mémoire. Métaphore ironique : les peuples contents d'être « locataires » de leurs propres vies." },
+      { titre: "2. Un tyran réduit à sa véritable faiblesse (l.6-10)", texte: "Opposition singulier/pluriel : « non pas des ennemis, mais de l'ennemi » = un seul homme, pas une armée. Accumulation des négations restrictives (ne…que deux yeux, deux mains, un corps) = désacralisation du tyran. Le peuple fabrique celui qui le domine (verbe « faire »). La force du tyran ne vient que du consentement populaire." },
+      { titre: "3. L'accusation de complicité — rafale de questions rhétoriques (l.11-21)", texte: "Tournant rhétorique : passage aux questions. Le tyran est présenté comme un monstre hybride (tant d'yeux, pieds, mains). Gradation des violences : surveillance, domination, frappe, pillage, meurtre. Alternance il/vous = face à face tyran/peuple, complicité involontaire. Épiphore en « vous » = peuple coupable. Insultes : « receleurs », « complices », « traîtres ». Anaphore de « vous semez/meublez/nourrissez » + CC de but « afin qu'il ravage » = le peuple travaille pour sa propre oppression. Métaphore de la « boucherie » (déshumanisation) et de la « bride » (le peuple assimilé à un cheval)." },
+      { titre: "4. L'appel à la non-obéissance (l.21-26)", texte: "Transition par « même les bêtes ne les endureraient point » = lien avec le texte des Bêtes. Solution simple annoncée par « seulement ». Impératif : « Soyez résolus à ne plus servir ». Phrase courte et incisive après l'amplitude rhétorique précédente. Conjonction « et » = conséquence immédiate et certaine. Présentatif « voilà » = liberté toute proche. Métaphore finale : le tyran = colosse sans base, qui s'effondre de lui-même si le peuple cesse de le soutenir (image biblique du colosse aux pieds d'argile)." }
+    ],
+    procedes: ["Apostrophe directe en « vous » : rupture avec la forme impersonnelle pour interpeller les victimes","Rafale de questions rhétoriques : indignation + démonstration de la complicité du peuple","Gradation ternaire : « dégât, malheur, ruine » + 4 infinitifs de dépossession","Négations restrictives (ne…que deux yeux, deux mains) : désacralisation du tyran","Anaphore de « vous semez, meublez, nourrissez » + CC de but : le peuple travaille pour son oppresseur","Métaphore du colosse aux pieds d'argile : le tyran sans base s'effondre"],
+    idees: ["La responsabilité du peuple dans sa propre servitude : il fabrique le tyran","Le tyran n'est qu'un homme ordinaire : deux yeux, deux mains, un corps","La liberté = acte de volonté, pas de révolution armée (appel à l'inaction)","Trois registres rhétoriques : movere (émouvoir), docere (instruire), persuadere (convaincre)","Héritage cicéronien : le discours politique comme arme civile"],
+    citation: "« Soyez résolus à ne plus servir, et vous serez libres. »",
+    analyse_citation: "Phrase lapidaire après l'accumulation rhétorique. L'impératif + le « et » consécutif montrent que la liberté est une conséquence immédiate et certaine d'un seul acte de volonté. La brièveté = la solution est simple.",
+    qcm: [
+      { q: "Quel est le paradoxe central du Discours de la servitude volontaire ?", opts: ["Les tyrans sont toujours élus démocratiquement","Les peuples se soumettent volontairement à leur tyran","La liberté est un privilège de l'aristocratie","La nature rend les hommes inégaux"], correct: 1, exp: "Le titre même est un oxymore : « servitude volontaire ». La Boétie montre que le peuple n'est pas forcé de servir, il choisit de le faire." },
+      { q: "Quel âge avait La Boétie quand il a écrit ce discours ?", opts: ["30 ans","25 ans","16-18 ans","40 ans"], correct: 2, exp: "La Boétie est né en 1530 et a écrit ce discours vers 1546-1548, soit entre 16 et 18 ans. Cette précocité est remarquable." },
+      { q: "Quel procédé rhétorique domine la démonstration sur la faiblesse du tyran ?", opts: ["La métaphore filée","La série de questions rhétoriques en anaphore","Le récit allégorique","L'hyperbole"], correct: 1, exp: "La Boétie accumule les questions rhétoriques (D'où... Comment... Les pieds... Comment oserait-il...) pour démontrer que le tyran n'a de puissance que celle que le peuple lui accorde." },
+      { q: "Quelle est la conclusion pratique du texte ?", opts: ["Il faut prendre les armes contre le tyran","Il suffit de décider de ne plus servir pour être libre","Il faut fuir dans les forêts","Il faut demander l'aide des autres nations"], correct: 1, exp: "La conclusion est radicale dans sa simplicité : pas de révolution armée nécessaire. La liberté vient d'un acte de volonté collective : cesser d'obéir." },
+      { q: "Comment La Boétie interpelle-t-il son lecteur dans ce texte ?", opts: ["Par la troisième personne du singulier","Par la première personne du pluriel (nous)","Par l'apostrophe directe à la deuxième personne du pluriel (vous)","Par un récit à la troisième personne"], correct: 2, exp: "L'apostrophe directe en « vous » (Pauvres gens... vous vous laissez...) interpelle violemment le lecteur-peuple, le mettant en accusé de sa propre servitude." }
+    ],
+    plan_commentaire: [
+      { axe: "I. Une rhétorique de l'indignation et de l'accusation", ss: ["L'apostrophe directe : rupture de ton, passage de l'impersonnel au 'vous'","La gradation des pillages + antithèse bien/mal : rendre la servitude concrète et révoltante","La démonstration par la soustraction : le tyran n'est qu'un homme ordinaire"] },
+      { axe: "II. La démonstration : le peuple complice et la liberté à portée de main", ss: ["La rafale de questions rhétoriques : chaque réponse implique le peuple","L'anaphore de 'vous semez, meublez, nourrissez' : le peuple travaille pour son oppresseur","La conclusion lapidaire : un acte de volonté suffit — la liberté comme décision"] }
+    ],
+    oral_questions: [
+      { type: "intro", q: "Présentez La Boétie et expliquez le paradoxe du titre.", rep: ["Étienne de La Boétie (1530-1563), humaniste, ami de Montaigne. Discours écrit à 16-18 ans.","Paradoxe central : le titre est un oxymore (servitude + volontaire).","Ce discours anticipe de façon remarquable les théories politiques modernes."] },
+      { type: "analyse", q: "Analysez l'effet de la série de questions rhétoriques sur le lecteur.", rep: ["Chaque question démontre que le tyran n'a de pouvoir que celui que le peuple lui prête.","L'accumulation est épuisante : elle ne laisse aucune échappatoire au raisonnement.","L'effet est de responsabiliser le lecteur : tu es complice de ta propre oppression."] },
+      { type: "analyse", q: "Quelle est la portée de la phrase finale : « Soyez résolus à ne plus servir, et vous serez libres » ?", rep: ["Formule lapidaire après l'accumulation → effet de soulagement et d'évidence.","La liberté ne demande pas de révolution : juste un acte de volonté.","C'est une injonction (impératif) qui transforme le discours en appel à l'action."] },
+      { type: "ouverture", q: "Faites le lien avec Les Bêtes de La Boétie.", rep: ["Les Bêtes illustre la même idée par l'analogie animale (exemples concrets).","L'Apostrophe est directe et violente ; Les Bêtes est plus plaisante et argumentée.","Les deux textes poursuivent le même but : convaincre le lecteur de vouloir sa liberté."] }
+    ]
+  },
+  {
+    id: 5,
+    title: "« Les bêtes... »",
+    author: "Étienne de La Boétie",
+    seq: "Séquence Littérature d'idées — LL n°7",
+    meta: "Discours de la servitude volontaire, 1577 • Raisonnement par analogie",
+    tags: ["Démonstratif","Analogique","Pathétique"],
+    tagColors: ["gold","blue","green"],
+    problematique: "Comment La Boétie, en développant les exemples de différents animaux, cherche-t-il à convaincre et persuader son lecteur de défendre et conquérir sa liberté ? Comment le raisonnement par analogie permet-il de séduire et faire réagir le lecteur ?",
+    contexte: "Après avoir montré que la Nature a fait les hommes libres et égaux, La Boétie prend l'exemple des animaux pour ôter les dernières objections. Héritage de Plutarque (animaux doués de raison). Renversement hiérarchique : les animaux deviennent les professeurs de liberté des hommes.",
+    texte: `Les bêtes, que Dieu me vienne en aide, si les hommes ne font pas trop les sourds, leur crient : « vive la liberté ! » Il y en a plusieurs d'entre elles qui meurent aussitôt qu'elles sont prises : comme le poisson quitte la vie en même temps que l'eau ; pareillement, celles-là quittent la lumière, et ne veulent point survivre à leur naturelle franchise. [...]
+
+Les autres bêtes, des plus grandes jusqu'aux plus petites, font si grande résistance d'ongles, de cornes, de bec et de pieds, qu'elles déclarent assez combien ce qu'elles perdent leur est cher. [...]
+
+Que veut dire d'autre l'éléphant qui [...] enfonce ses mâchoires et casse ses dents contre les arbres, sinon que le grand désir qu'il a de demeurer libre lui donne de l'esprit et lui conseille de marchander avec les chasseurs [...]
+
+Nous appâtons le cheval dès lors qu'il est né pour l'apprivoiser à servir ; et nous ne le flattons pas si bien puisque, quand on vient à le dompter, il ronge son frein, il rue contre l'éperon [...]
+
+« Même les bœufs sous le poids du joug geignent. Et les oiseaux dans la cage se plaignent. »`,
+    mouvements: [
+      { titre: "1. La thèse (l.1-5) : les animaux défendent chèrement leur liberté", texte: "Appel à Dieu (subjonctif « vienne ») = captatio benevolentiae, ethos sincère. Renversement hiérarchique : sujet mis en relief « les bêtes » vs hommes qui « font les sourds » (ironie). Verbe « crier » = tradition de l'apologue, animaux doués de parole. Discours direct + exclamative = cri, revendication. Analogie « comme le poisson... pareillement » (rappelle « sic...ut » latin) = plaisant à lire, persuasif (placere). La liberté = besoin vital comme l'eau pour le poisson. Les animaux qui préfèrent mourir = « noblesse naturelle »." },
+      { titre: "2. La résistance universelle et l'exemple de l'éléphant", texte: "Généralisation : « des plus grandes aux plus petites » = exhaustivité. Énumération métonymique (ongles, cornes, bec, pieds). Les bêtes capturées « se languissent » ≠ hommes qui « se plaisent en servitude ». L'éléphant : question rhétorique longue, lexique héroïque + lexique de la transaction (marchander, rançon, quitte, prix). Personnification : désir, esprit, marchander. « Les chasseurs » = les hommes dans le rôle du tyran. Caractère plaisant de l'anecdote exotique." },
+      { titre: "3. L'exemple du cheval et la conclusion poétique", texte: "Implication du lecteur : « nous appâtons » = LB s'inclut, les hommes jouent le rôle du tyran. Verbes « appâtons », « flattons » = ruse des dominants. Allitération en R (ronge, rue) = résistance sonore du cheval. Le cheval « s'il sert, ce n'est pas de son gré mais par notre contrainte » = inversion avec les hommes. Question rhétorique finale = démonstration close. Distique de ses propres vers (polyphonie), rime + allitération en J/G = movere, registre pathétique. Universalité : animal terrestre + oiseau." }
+    ],
+    procedes: ["Analogie centrale (comme le poisson... pareillement) : argument par l'exemple animal","Renversement hiérarchique : les bêtes en position de supériorité morale","Personnification (désir, esprit, marchander) : les animaux humanisés","Question rhétorique sur l'éléphant : prise à parti du lecteur","Allitération en R (cheval) + allitération en J/G (distique) : résistance et plainte sonores","Polyphonie : citation de ses propres vers de jeunesse = movere"],
+    idees: ["Triple rhétorique humaniste : docere (démonstrer), placere (plaire), movere (émouvoir)","Les animaux = noblesse naturelle : préfèrent mourir plutôt que de servir","Les hommes dans le rôle du tyran (chasseurs, dompteurs) : retournement accusateur","La liberté = besoin aussi vital que l'eau pour le poisson","La Servitude volontaire comme contribution à l'éloquence civile en français (lien Du Bellay)"],
+    citation: "« Même les bœufs sous le poids du joug geignent. / Et les oiseaux dans la cage se plaignent. »",
+    analyse_citation: "Distique de La Boétie lui-même (polyphonie). Rime + parallélisme + allitération en J/G = musicalité de la plainte. Registre pathétique (movere) après la démonstration logique. Animal terrestre + oiseau = universalité de la captivité.",
+    qcm: [
+      { q: "Quelle est la figure rhétorique centrale du passage ?", opts: ["La métaphore filée","L'analogie (raisonnement par comparaison avec les animaux)","L'antithèse","La gradation"], correct: 1, exp: "Le raisonnement par analogie est le procédé central : en montrant que les animaux défendent leur liberté, La Boétie en déduit que les hommes, êtres rationnels, devraient a fortiori faire de même." },
+      { q: "Que représente l'éléphant qui casse ses dents contre les arbres ?", opts: ["Sa rage aveugle","Son désespoir","Sa volonté héroïque de payer une rançon pour sa liberté","Sa stupidité animale"], correct: 2, exp: "L'éléphant est personnifié : il « marchande » avec ses chasseurs, préférant se mutiler (donner ses défenses/dents) plutôt que perdre sa liberté. C'est un exemple de noblesse." },
+      { q: "Pourquoi La Boétie cite-t-il ses propres vers à la fin du passage ?", opts: ["Pour montrer sa culture poétique","Pour apporter une preuve supplémentaire par l'émotion (movere) et créer une polyphonie","Pour imiter les anciens latins","Pour alléger le texte"], correct: 1, exp: "La citation de ses propres vers (distique rimé sur les bœufs et les oiseaux) apporte la dimension pathétique (movere) qui manquait à l'argumentation logique. C'est aussi une polyphonie." },
+      { q: "Quel renversement hiérarchique La Boétie opère-t-il dans ce texte ?", opts: ["Les pauvres deviennent plus nobles que les riches","Les animaux donnent une leçon de liberté aux hommes","Les femmes sont plus libres que les hommes","Les enfants comprennent mieux la liberté que les adultes"], correct: 1, exp: "La hiérarchie traditionnelle (hommes > animaux) est inversée : ce sont les bêtes qui « crient vive la liberté » et qui défendent chèrement leur franchise, tandis que les hommes se complaisent dans la servitude." },
+      { q: "Quelle est la source intellectuelle de l'idée que les animaux sont doués de raison ?", opts: ["Aristote","Plutarque","Cicéron","Montaigne"], correct: 1, exp: "La Boétie s'inspire de Plutarque, philosophe grec qui a traité de la rationalité des animaux. La Boétie, humaniste, réactive cette tradition antique pour son argumentation." }
+    ],
+    plan_commentaire: [
+      { axe: "I. Un raisonnement par analogie : les animaux, maîtres de liberté", ss: ["La captatio benevolentiae et le renversement hiérarchique : les bêtes enseignent aux hommes","De la thèse générale aux exemples particuliers : poisson, éléphant, cheval","La personnification héroïque des animaux : lexique humain (désir, esprit, marchander)"] },
+      { axe: "II. La triple rhétorique humaniste : docere, placere, movere", ss: ["Docere : la démonstration logique — la liberté, besoin vital comme l'eau","Placere : le plaisir des anecdotes pittoresques et exotiques (éléphant)","Movere : le distique rimé final — allitération, rime, registre pathétique universel"] }
+    ],
+    oral_questions: [
+      { type: "intro", q: "Situez ce passage dans l'argumentation générale du Discours.", rep: ["Ce passage intervient après la démonstration que la Nature a fait les hommes libres.","Objectif : réfuter l'objection que la servitude serait naturelle.","Procédé : l'analogie animale, héritée de Plutarque."] },
+      { type: "analyse", q: "Analysez la triple rhétorique de La Boétie (docere, placere, movere).", rep: ["Docere : la démonstration logique par exemples (éléphant, cheval).","Placere : le plaisir de la lecture, les anecdotes pittoresques, l'animal exotique.","Movere : le distique rimé final, l'allitération qui donne à entendre la plainte."] },
+      { type: "analyse", q: "Pourquoi les hommes se retrouvent-ils dans le rôle du tyran dans ce texte ?", rep: ["Ce sont les hommes qui chassent l'éléphant, qui appâtent et domptent le cheval.","La Boétie inclut son lecteur dans le « nous » des oppresseurs.","Retournement : le lecteur est aussi le tyran → appel à la responsabilité."] },
+      { type: "ouverture", q: "Faites le lien avec Le Loup et le Chien de La Fontaine.", rep: ["La Fontaine utilise aussi l'analogie animale pour défendre la liberté.","Le Loup (liberté sauvage) = les animaux qui préfèrent mourir ; le Chien = les hommes qui se complaisent en servitude.","Les deux textes se répondent parfaitement dans le parcours."] }
+    ]
+  },
+  {
+    id: 6,
+    title: "Lettre LXXXI — La Marquise de Merteuil",
+    author: "Pierre Choderlos de Laclos",
+    seq: "Séquence Littérature d'idées / Roman — LL n°12",
+    meta: "Les Liaisons dangereuses, 1782 • Roman épistolaire",
+    tags: ["Autobiographique","Subversif","Orgueil"],
+    tagColors: ["blue","red","gold"],
+    problematique: "Comment, sur le mode de la confidence, cette lettre permet-elle de découvrir un personnage en marge et de dénoncer en creux la société du XVIIIe siècle ?",
+    contexte: "Dans le roman épistolaire de Laclos (1782), la lettre 81 est une lettre-clé dans laquelle Merteuil se révèle sans masque à Valmont. Elle répond à la lettre 79 qui lui donnait des conseils. Cette lettre propose un autoportrait moral : affirmation orgueilleuse de soi, récit de vie et d'auto-apprentissage, qui reflète les valeurs et les travers d'une société déclinante à la veille de la Révolution française.",
+    texte: `Mais moi, qu'ai-je de commun avec ces femmes inconsidérées ? Quand m'avez-vous vue m'écarter des règles que je me suis prescrites et manquer à mes principes ? je dis mes principes, et je le dis à dessein ; car ils ne sont pas, comme ceux des autres femmes, donnés au hasard, reçus sans examen et suivis par habitude ; ils sont le fruit de mes profondes réflexions ; je les ai créés, et je puis dire que je suis mon ouvrage.
+
+Entrée dans le monde dans le temps où, fille encore, j'étais vouée par état au silence et à l'inaction, j'ai su en profiter pour observer et réfléchir. [...] Cette utile curiosité, en servant à m'instruire, m'apprit encore à dissimuler : forcée souvent de cacher les objets de mon attention aux yeux qui m'entouraient, j'essayai de guider les miens à mon gré [...] Encouragée par ce premier succès, je tâchai de régler de même les divers mouvements de ma figure. Ressentais-je quelque chagrin, je m'étudiais à prendre l'air de la sécurité, même celui de la joie [...] C'est ainsi que j'ai su prendre sur ma physionomie cette puissance dont je vous ai vu quelquefois si étonné.
+
+Je n'avais pas quinze ans, je possédais déjà les talents auxquels la plus grande partie de nos politiques doivent leur réputation, et je ne me trouvais encore qu'aux premiers éléments de la science que je voulais acquérir.`,
+    mouvements: [
+      { titre: "I. Orgueil et affirmation de supériorité (l.1-4)", texte: "« Mais » adversatif en ouverture = rupture, distinction immédiate. Tournure emphatique : mise en relief du pronom « moi ». 2 questions rhétoriques prenant Valmont à témoin. « Ces femmes inconsidérées » : déterminant démonstratif péjoratif, adjectif du latin inconsideratus (irréfléchies). CL de la raison et du calcul : « règles, prescrites, principes, à dessein, examen, profondes réflexions ». Omniprésence du « je » = égocentrisme et orgueil. Récurrence du verbe « dire » (je dis, je le dis, je puis dire) = transparence rare dans cette lettre. Métaphore de la création artistique : « je les ai créés », « je suis mon ouvrage » = démiurge, auteur de soi-même. Rythme ternaire pour les autres femmes (données au hasard, reçues sans examen, suivies par habitude) ≠ Merteuil." },
+      { titre: "II. L'apprentissage de la dissimulation (l.5-15)", texte: "Analepse au plus-que-parfait dès l.5 = récit de vie autobiographique. Indications d'extrême jeunesse : « fille encore », « j'étais bien jeune », « je n'avais pas 15 ans ». Démarche scientifique : observation → expérimentation → application (cartésianisme). Condition des femmes : « vouée par état au silence et à l'inaction » = 2 substantifs de soumission. Elle oppose 2 verbes actifs : « observer » et « réfléchir ». CL de l'instruction (m'instruire, m'apprit). Le « on » impersonnel = société qui manipule, ment, méprise les femmes. Apprentissage du masque : travail du regard (guider les siens, regard distrait), des expressions du visage (régler les mouvements), jusqu'au masochisme (douleurs volontaires + expression du plaisir). CL de l'effort et de la volonté : à mon gré, à volonté, soin, peine, zèle. Conclusion : présentatif « C'est ainsi » → elle désigne sa maîtrise comme une « puissance » = libido dominandi." },
+      { titre: "III. La conquête de la liberté (l.16-26)", texte: "« Mais » adversatif : jeunesse et inexpérience vs atouts précoces. Métaphore guerrière : « munie de ces premières armes ». Les verbes des autres : « ravir, surprendre, pénétrer, contre ma volonté ». Talents progressivement acquis : talent de comédienne (apparences multiples → comme Protée), maîtrise du discours (je réglais les uns et les autres), clairvoyance (coup d'œil pénétrant). « Je m'amusais » + « suivant mes fantaisies » = la société devient terrain de jeu. À 15 ans : « je possédais déjà les talents auxquels la plus grande partie de nos politiques doivent leur réputation » = comparaison aux hommes politiques. Elle conquiert sa liberté « pour moi seule »." }
+    ],
+    procedes: ["Métaphore de l'artisan : « je suis mon ouvrage » → Merteuil démiurge d'elle-même","Rythme ternaire péjoratif pour les autres femmes ≠ construction rigoureuse de Merteuil","CL de la raison et du calcul : règles, principes, examen, profondes réflexions","Métaphore guerrière : « munie de ces premières armes »","Analepse autobiographique : indications d'extrême jeunesse qui amplifient l'orgueil","CL du masque : dissimuler, cacher, prendre à volonté, régler les mouvements"],
+    idees: ["Formation autodidacte : démarche cartésienne (observation → expérimentation → application)","La condition des femmes au XVIIIe s. : vouées au silence et à l'inaction","La dissimulation comme seule liberté possible pour une femme de ce siècle","Merteuil = libertine intellectuelle : libido sciendi puis libido dominandi","Laclos dénonce en creux la condition féminine (voir De l'éducation des femmes, 1783)","Comparaison possible : De Beauvoir, 'On ne naît pas femme, on le devient'"],
+    citation: "« ils sont le fruit de mes profondes réflexions ; je les ai créés, et je puis dire que je suis mon ouvrage. »",
+    analyse_citation: "Métaphore de la création artistique : Merteuil se présente comme une artiste de soi-même, un démiurge. Contraste absolu avec les autres femmes dont les principes sont 'donnés au hasard'. Orgueil maximal, transparence rare dans une lettre de cette libertine.",
+    qcm: [
+      { q: "Quelle forme littéraire est utilisée dans Les Liaisons dangereuses ?", opts: ["Le roman autobiographique","Le roman épistolaire (à la première personne, sous forme de lettres)","Le roman historique","Le conte philosophique"], correct: 1, exp: "Les Liaisons dangereuses est un roman épistolaire : il est entièrement composé de lettres échangées entre les personnages. La lettre LXXXI est écrite par Merteuil à Valmont." },
+      { q: "Pourquoi Merteuil a-t-elle appris à dissimuler étant enfant ?", opts: ["Par goût du mensonge naturel","Parce que la condition des filles au XVIIIe s. la condamnait au silence et à l'inaction","Pour jouer des tours à ses professeurs","Pour tromper ses parents riches"], correct: 1, exp: "Condamnée au silence en tant que jeune fille, Merteuil a transformé cette contrainte en avantage : elle observe tout en se taisait, apprend à dissimuler ce qu'elle pense, et en fait une arme." },
+      { q: "Que signifie la phrase « je puis dire que je suis mon ouvrage » ?", opts: ["Merteuil est fière de son travail de couture","Merteuil se déclare créatrice d'elle-même, artisan de sa propre personnalité","Merteuil obéit aux ordres de Valmont","Merteuil se soumet à l'opinion d'autrui"], correct: 1, exp: "C'est une formule d'orgueil extrême : Merteuil se compare à un artisan ou un artiste qui a créé son œuvre. Elle s'est construite seule, par la réflexion et la volonté, contra la nature et la société." },
+      { q: "En quoi Merteuil peut-elle être vue comme une figure proto-féministe ?", opts: ["Elle milite ouvertement pour les droits des femmes","Elle refuse la condition d'infériorité de la femme et conquiert sa liberté par la ruse","Elle abandonne la société pour vivre dans la nature","Elle dénonce publiquement le libertinage"], correct: 1, exp: "Sans pouvoir légal ni social, Merteuil subvertit le système de l'intérieur. Elle refuse de se soumettre à l'ordre masculin et crée ses propres règles → lecture proto-féministe possible." },
+      { q: "Quel champ lexical domine les stratégies de Merteuil ?", opts: ["La nature et la végétation","La musique et les arts","La guerre, les armes et la stratégie politique","La religion et la morale"], correct: 2, exp: "Le champ lexical militaire (armes, talents, pouvoir, règles, principes) montre que Merteuil conçoit sa vie sociale comme une guerre à mener. Sa liberté est une conquête." }
+    ],
+    plan_commentaire: [
+      { axe: "I. L'autoportrait d'un être d'exception : orgueil et affirmation de soi", ss: ["L'ouverture adversative + mise en relief du 'moi' : rupture et distinction immédiate","La métaphore de l'artisan : 'je suis mon ouvrage' — Merteuil démiurge d'elle-même","Rythme ternaire péjoratif pour les autres femmes ≠ construction rigoureuse de Merteuil"] },
+      { axe: "II. L'apprentissage du masque : la dissimulation comme seule liberté féminine", ss: ["La condition des femmes : 'vouée par état au silence et à l'inaction'","Démarche cartésienne : observer → expérimenter → maîtriser (regard, visage, douleur)","À 15 ans : les 'talents des politiques' — la dissimulation transformée en puissance"] }
+    ],
+    oral_questions: [
+      { type: "intro", q: "Présentez Laclos, le roman et la spécificité de la Lettre LXXXI.", rep: ["Laclos (1741-1803), Les Liaisons dangereuses, 1782. Roman épistolaire scandaleux.","La Lettre LXXXI est une lettre de Merteuil à Valmont : un autoportrait philosophique.","C'est l'un des textes les plus remarquables de la littérature sur la construction du moi."] },
+      { type: "analyse", q: "Analysez la manière dont Merteuil se construit comme artisan d'elle-même.", rep: ["Champ lexical de la création (ouvrage, créer, former).","Opposition avec les autres femmes : leurs principes sont « reçus au hasard », les siens sont construits.","Merteuil = figure prométhéenne, auto-créatrice."] },
+      { type: "analyse", q: "En quoi ce texte s'inscrit-il dans la réflexion sur la liberté ?", rep: ["Merteuil conquiert sa liberté dans une société qui l'opprime (le silence des femmes).","La dissimulation est son seul espace de liberté : elle retourne sa contrainte en arme.","Lien avec le parcours : liberté conquise par la ruse (comme le Loup de La Fontaine, à sa façon)."] },
+      { type: "ouverture", q: "Proposez une ouverture vers un autre texte du parcours.", rep: ["L'Apostrophe de La Boétie : Merteuil refuse la servitude volontaire à laquelle les femmes sont condamnées.","Le Loup et le Chien : Merteuil n'est ni le Loup ni le Chien, elle crée sa propre règle.","Manon Lescaut : contraste entre Manon (subissant sa condition) et Merteuil (maîtrisant la sienne)."] }
+    ]
+  },
+  {
+    id: 7,
+    title: "La Rencontre",
+    author: "Abbé Prévost",
+    seq: "Séquence Roman — Manon Lescaut",
+    meta: "Manon Lescaut, 1731 • Roman-mémoires narré par Des Grieux",
+    tags: ["Sentimental","Tragique","Romanesque"],
+    tagColors: ["blue","red","gold"],
+    problematique: "Comment Prévost, à travers le récit rétrospectif de Des Grieux, met-il en scène un coup de foudre qui signe la perte de l'innocence et annonce une destinée tragique ?",
+    contexte: "Manon Lescaut (1731) : roman-mémoires enchâssé dans les Mémoires d'un homme de qualité de l'abbé Prévost. Le narrateur, Des Grieux, raconte a posteriori à Renoncour sa rencontre fatale avec Manon Lescaut à Amiens. Ce récit rétrospectif crée une tension dramatique permanente : le lecteur sait dès le début que l'histoire finira mal.",
+    texte: `J'avais marqué le temps de mon départ d'Amiens. Hélas ! que ne le marquais-je un jour plus tôt ! J'aurais porté chez mon père toute mon innocence. La veille même de celui que je devais quitter cette ville, étant à me promener avec mon ami, qui s'appelait Tiberge, nous vîmes arriver le coche d'Arras [...] Il en sortit quelques femmes, qui se retirèrent aussitôt. Mais il en resta une, fort jeune, qui s'arrêta seule dans la cour [...] Elle me parut si charmante que moi, qui n'avais jamais pensé à la différence des sexes, ni regardé une fille avec un peu d'attention, moi, dis-je, dont tout le monde admirait la sagesse et la retenue, je me trouvai enflammé tout d'un coup jusqu'au transport.
+
+J'avais le défaut d'être excessivement timide et facile à déconcerter ; mais loin d'être arrêté alors par cette faiblesse, je m'avançai vers la maîtresse de mon cœur. Quoiqu'elle fût encore moins âgée que moi, elle reçut mes politesses sans paraître embarrassée. Je lui demandai ce qui l'amenait à Amiens et si elle y avait quelques personnes de connaissance. Elle me répondit ingénument qu'elle y était envoyée par ses parents pour être religieuse. L'amour me rendait déjà si éclairé, depuis un moment qu'il était dans mon cœur, que je regardai ce dessein comme un coup mortel pour mes désirs [...] C'était malgré elle qu'on l'envoyait au couvent, pour arrêter sans doute son penchant au plaisir, qui s'était déjà déclaré et qui a causé, dans la suite, tous ses malheurs et les miens.`,
+    mouvements: [
+      { titre: "I. Un cadre banal mais une rencontre fatale (l.1-8)", texte: "Registre pathétique d'emblée : interjection « Hélas ! » + conditionnel passé (que ne le marquais-je) = regret, conscience du narrateur adulte. Structure temporelle : « La veille même du jour » = proximité du départ, circonstance du hasard. Récit banal : promenade avec Tiberge, arrivée du coche d'Arras. Manon décrite de façon hyperbolique mais épurée : « fort jeune », « s'arrêta seule » = mystère, isolement. Première vision de Manon = coup de foudre visuel immédiat (« je la vis »)." },
+      { titre: "II. Le coup de foudre : rupture identitaire (l.9-18)", texte: "Hyperbole + passé simple incoercible : « je me trouvai enflammé tout d'un coup jusqu'au transport ». Répétition de « moi » (x3) en chiasme = insistance sur le paradoxe : c'est lui, le sage, qui tombe amoureux. Antithèse structurante : timidité habituelle / audace soudaine. Antithèse : innocence passée / passion présente. Présence de la prolepse dans l'antithèse : la sagesse passée souligne la chute. Manon reçoit les politesses « sans paraître embarrassée » = expérience, naturel, supériorité." },
+      { titre: "III. L'annonce d'un destin tragique (l.18-fin)", texte: "Révélation progressive : Manon envoyée au couvent contre son gré. Prolepse narrative : « qui s'était déjà déclaré et qui a causé, dans la suite, tous ses malheurs et les miens ». « Penchant au plaisir » = nature de Manon révélée dès le départ. « Coup mortel pour mes désirs » = vocabulaire militaire de la blessure. L'amour comme clairvoyance : « l'amour me rendait déjà si éclairé » (ironie car il voit mais ne fuit pas). Le destin est scellé dès la première scène." }
+    ],
+    procedes: ["Narration rétrospective : « Hélas ! » + conditionnel passé → ironie dramatique permanente","Répétition de « moi » en chiasme : insistance sur le paradoxe de la chute du sage","Hyperbole du coup de foudre : « enflammé tout d'un coup jusqu'au transport »","Prolepse finale : « tous ses malheurs et les miens » → fatalité annoncée","Antithèse : timidité / audace, innocence / passion, sagesse / folie amoureuse","Manon décrite en creux : mystère par l'épure → projection du désir de Des Grieux"],
+    idees: ["La structure enchâssée : le récit rétrospectif crée une ironie tragique permanente","Le coup de foudre libertin : perte de soi, de la raison, de l'innocence","Manon : présence énigmatique, définie par le désir des autres et son 'penchant au plaisir'","La fatalité comme moteur du roman : tout est joué dès la première scène","La passion comme aveuglement clairvoyant : il voit et tombe quand même"],
+    citation: "« je me trouvai enflammé tout d'un coup jusqu'au transport. »",
+    analyse_citation: "Le passé simple incoercible ('je me trouvai') et l'adverbe de soudaineté ('tout d'un coup') signalent la perte de contrôle. 'Jusqu'au transport' = hyperbole de l'excès. L'amour est un incendie subi, pas choisi.",
+    qcm: [
+      { q: "Dans quelle ville se déroule la scène de la rencontre ?", opts: ["Paris","Arras","Amiens","Lyon"], correct: 2, exp: "La rencontre se déroule à Amiens, la veille du départ de Des Grieux pour chez son père. C'est ce hasard de calendrier qui change sa vie." },
+      { q: "Quelle technique narrative Prévost utilise-t-il dans ce passage ?", opts: ["La narration simultanée (présent)","La narration rétrospective (Des Grieux raconte après coup)","Le flux de conscience","Le journal intime au présent"], correct: 1, exp: "C'est une narration rétrospective : Des Grieux raconte à Renoncour des événements passés. Il sait que cet amour a causé sa perte, ce qui crée une ironie dramatique constante." },
+      { q: "Comment Manon est-elle présentée lors de la rencontre ?", opts: ["Timide et embarrassée comme Des Grieux","Arrogante et distante","Jeune, expérimentée, naturelle — elle reçoit les politesses sans embarras","Triste et résignée face au couvent"], correct: 2, exp: "Manon est déjà une présence mystérieuse : bien plus jeune que Des Grieux, elle est pourtant « plus expérimentée ». Elle reçoit ses politesses sans paraître embarrassée, ce qui contraste avec la timidité de Des Grieux." },
+      { q: "Que signifie la prolepse à la fin du passage ?", opts: ["Des Grieux anticipe son bonheur futur","La Boétie annonce que Manon va être libérée du couvent","Prévost annonce dès la rencontre que l'amour de Manon causera « tous ses malheurs et les miens »","Des Grieux prévoit de partir le lendemain"], correct: 2, exp: "La prolepse (« qui a causé, dans la suite, tous ses malheurs et les miens ») annonce dès la rencontre la fin tragique du roman. Elle renforce la dimension fataliste de l'œuvre." },
+      { q: "Quel sentiment domine la réflexion initiale (« Hélas ! que ne le marquais-je un jour plus tôt ! ») ?", opts: ["La joie du souvenir amoureux","La colère contre Manon","Le regret et la nostalgie d'une innocence perdue","La fierté de son courage"], correct: 2, exp: "L'exclamation « Hélas ! » et le conditionnel passé (que ne le marquais-je) expriment le regret profond du narrateur : s'il était parti un jour plus tôt, il n'aurait pas rencontré Manon et aurait conservé son innocence." }
+    ],
+    plan_commentaire: [
+      { axe: "I. Le récit rétrospectif : une scène ordinaire chargée de fatalité", ss: ["Le 'Hélas !' initial + conditionnel passé : la conscience malheureuse du narrateur adulte","La banalité du cadre (coche, promenade) et la soudaineté du destin","La prolepse finale : 'tous ses malheurs et les miens' — tout est joué dès le premier regard"] },
+      { axe: "II. Le coup de foudre : rupture identitaire et naissance de la passion fatale", ss: ["La répétition de 'moi' en chiasme : insistance sur le paradoxe du sage qui tombe","Hyperbole + passé simple incoercible : l'amour comme incendie subi","Manon en creux : mystère par l'épure, expérience malgré la jeunesse — déséquilibre fatal"] }
+    ],
+    oral_questions: [
+      { type: "intro", q: "Présentez l'abbé Prévost et le genre du roman-mémoires.", rep: ["Abbé Prévost (1697-1763). Manon Lescaut, 1731, récit enchâssé dans les Mémoires d'un homme de qualité.","Roman-mémoires : narration rétrospective à la première personne.","Cette structure crée une ironie constante : le narrateur sait déjà que tout va mal finir."] },
+      { type: "analyse", q: "Analysez l'effet de la narration rétrospective sur le lecteur.", rep: ["Des Grieux raconte après coup → il connaît la fin de l'histoire.","Le « Hélas ! » initial annonce le registre tragique.","Le lecteur lit en sachant que cette rencontre est une catastrophe déguisée en bonheur."] },
+      { type: "analyse", q: "Comment Manon est-elle construite comme personnage mystérieux dès la rencontre ?", rep: ["Peu décrite physiquement (juste « fort jeune » et « si charmante ») → mystère.","Elle est plus expérimentée que lui malgré son âge → déséquilibre.","Son « penchant au plaisir » est déjà annoncé : elle est définit par le désir."] },
+      { type: "ouverture", q: "Faites le lien avec la scène de la Mort de Manon.", rep: ["La rencontre et la mort se répondent : même structure de narration rétrospective.","De l'enflammement au deuil : arc narratif complet du personnage de Des Grieux.","La mort de Manon confirme la prolepse de la rencontre : tous les malheurs annoncés."] }
+    ]
+  },
+  {
+    id: 8,
+    title: "La Mort de Manon",
+    author: "Abbé Prévost",
+    seq: "Séquence Roman — Manon Lescaut",
+    meta: "Manon Lescaut, 1731 • Scène finale du roman",
+    tags: ["Tragique","Pathétique","Élégiaque"],
+    tagColors: ["red","blue","gold"],
+    problematique: "Comment Prévost, à travers le récit de la mort de Manon, fait-il de cette scène une apothéose tragique de la passion amoureuse, en jouant sur la tension entre l'indicible et le pathétique ?",
+    contexte: "Scène finale de Manon Lescaut. Des Grieux et Manon ont fui en Louisiane (Amérique du Nord) mais sont rattrapés par l'injustice. Manon meurt d'épuisement dans le désert. C'est Des Grieux, narrateur rétrospectif, qui raconte cette mort à Renoncour. Ce récit de la mort est aussi un récit de la naissance du deuil.",
+    texte: `Pardonnez si j'achève en peu de mots un récit qui me tue. Je vous raconte un malheur qui n'eut jamais d'exemple. Toute ma vie est destinée à le pleurer. Mais quoique je le porte sans cesse dans ma mémoire, mon âme semble reculer d'horreur, chaque fois que j'entreprends de l'exprimer.
+
+Nous avions passé tranquillement une partie de la nuit. Je croyais ma chère maîtresse endormie, et je n'osais pousser le moindre souffle, dans la crainte de troubler son sommeil. Je m'aperçus, dès le point du jour, en touchant ses mains, qu'elle les avait froides et tremblantes. Je les approchai de mon sein, pour les échauffer. Elle sentit ce mouvement ; et faisant un effort pour saisir les miennes, elle me dit, d'une voix faible, qu'elle se croyait à sa dernière heure.
+
+[...] N'exigez point de moi que je vous décrive mes sentiments, ni que je vous rapporte ses dernières expressions. Je la perdis ; je reçus d'elle des marques d'amour, au moment même qu'elle expirait : c'est tout ce que j'ai la force de vous apprendre de ce fatal et déplorable événement.
+
+Mon âme ne suivit pas la sienne. Le Ciel ne me trouva sans doute point assez rigoureusement puni. Il a voulu que j'aie traîné, depuis, une vie languissante et misérable. Je renonce volontairement à la mener jamais plus heureuse.`,
+    mouvements: [
+      { titre: "I. L'annonce de l'indicible (l.1-5)", texte: "Apostrophe à Renoncour = interpellation du narrataire. Prétérition initiale : « pardonnez si j'achève en peu de mots » → il dit qu'il va peu dire et pourtant il dit. « Un récit qui me tue » = métaphore hyperbolique de la souffrance du narrateur. « Malheur qui n'eut jamais d'exemple » = hyperbole de l'unicité tragique. Phrase nominale : « Toute ma vie est destinée à le pleurer » = fatalité du deuil. Dislocation syntaxique : « mon âme semble reculer d'horreur, chaque fois que j'entreprends de l'exprimer » = indicible + péripétie de la narration elle-même." },
+      { titre: "II. La nuit de l'agonie — gestes d'amour (l.6-14)", texte: "Scène d'une intimité absolue : la nuit partagée. Ignorance de Des Grieux = ironie dramatique (le lecteur pressent). Indicateurs de la mort imminente : mains froides et tremblantes. Geste d'amour : les approcher de son sein pour les échauffer = chaleur contre froid = vie contre mort. Réaction de Manon : elle sent le mouvement, fait un effort → Manon active jusqu'au bout (saisir ses mains, parler). Discours indirect : « elle me dit, d'une voix faible, qu'elle se croyait à sa dernière heure » = distance + pudeur pathétique. Douceur du mourir = mort de Manon présentée comme un endormissement." },
+      { titre: "III. La mort et le deuil : ellipse et survie impossible (l.15-fin)", texte: "Prétérition : « n'exigez point de moi... » = le moment de la mort est soustrait au lecteur = ellipse pathétique maximale. Phrase-choc après le silence : « Je la perdis » (3 mots) + « je reçus d'elle des marques d'amour, au moment même qu'elle expirait » = oxymore Eros/Thanatos. « C'est tout ce que j'ai la force de vous apprendre » = aveu d'impuissance et de douleur. La survie de Des Grieux présentée comme une punition divine. « Vie languissante et misérable » = hyperbole du malheur. Renoncement volontaire au bonheur = fidélité funèbre à Manon." }
+    ],
+    procedes: ["Prétérition (x2) : dire en disant qu'on ne dit pas → pathétique de l'indicible","Phrase-choc de 3 mots 'Je la perdis' après l'ampleur des préparatifs = effet de contraste brutal","Oxymore : marques d'amour au moment de l'expiration → Eros et Thanatos fusionnés","Ellipse sur le moment exact de la mort : le silence dit plus que les mots","Geste symbolique : échauffer les mains froides = dernier combat de la vie contre la mort","Hyperbole du deuil : 'vie languissante et misérable', 'malheur qui n'eut jamais d'exemple'"],
+    idees: ["L'indicible comme procédé pathétique : ce qu'on ne dit pas émeut plus que ce qu'on dit","Eros/Thanatos : l'amour le plus intense se confond avec la mort","Des Grieux : narrateur qui se punit lui-même en survivant — figure du martyr amoureux","La mort de Manon = apothéose qui efface ses fautes passées : elle meurt aimante","Résonance avec la scène de la rencontre : la prolepse s'accomplit, le roman forme un tout","Registre élégiaque : le deuil comme mode d'être permanent"],
+    citation: "« Je la perdis ; je reçus d'elle des marques d'amour, au moment même qu'elle expirait. »",
+    analyse_citation: "Trois mots ('Je la perdis') après toute l'ampleur rhétorique précédente = effet de choc par la brièveté. L'oxymore suivant (amour/expiration) fusionne Eros et Thanatos dans un seul instant. L'économie stylistique dit l'indicible.",
+    qcm: [
+      { q: "Où se déroule la mort de Manon ?", opts: ["À Paris, dans leur appartement","En prison, à la Bastille","Dans un désert de Louisiane, après leur déportation","Sur le bateau qui les menait en Amérique"], correct: 2, exp: "Manon meurt dans le désert de Louisiane. Ils ont été déportés en Amérique comme criminels. Cette mort au bout du monde renforce le sentiment d'abandon et de fatalité tragique." },
+      { q: "Quelle figure de style caractérise « N'exigez point de moi que je vous décrive mes sentiments » ?", opts: ["La métaphore","La prétérition (dire en disant qu'on ne dira pas)","L'hyperbole","L'anaphore"], correct: 1, exp: "C'est une prétérition : Des Grieux dit qu'il ne peut pas décrire ses sentiments... mais en le disant, il décrit leur intensité. Procédé pathétique très efficace." },
+      { q: "Que signifie la phrase « Mon âme ne suivit pas la sienne » ?", opts: ["Des Grieux est soulagé de la mort de Manon","Des Grieux a survécu physiquement mais considère sa vie comme une mort vivante","Des Grieux est devenu athée","Des Grieux retrouve la paix intérieure"], correct: 1, exp: "Cette phrase dit que Des Grieux aurait voulu mourir avec Manon (son âme voulait la suivre) mais qu'il n'a pas eu cette grâce. Sa survie est vécue comme une punition supplémentaire." },
+      { q: "Quelle est la valeur narrative de l'ellipse sur les dernières paroles de Manon ?", opts: ["Un oubli de l'auteur","Une accélération du récit pour aller à l'essentiel","Un procédé pathétique : ce qui ne peut être dit est trop douloureux","Un défaut de Prévost"], correct: 2, exp: "L'ellipse (ne pas raconter les dernières paroles) est un procédé rhétorique puissant : le silence dit plus que les mots. La pudeur du récit amplifie l'émotion du lecteur." },
+      { q: "En quoi la structure de la phrase finale (« Je renonce volontairement à la mener jamais plus heureuse ») est-elle significative ?", opts: ["Elle montre que Des Grieux accepte sa peine","Elle souligne son désespoir total et son renoncement définitif au bonheur","Elle annonce une prochaine rencontre amoureuse","Elle exprime sa colère contre la société"], correct: 1, exp: "Le renoncement volontaire au bonheur est la marque du grand amour romantique. Des Grieux fait de son deuil une identité permanente. C'est aussi une forme de fidélité à Manon." }
+    ],
+    plan_commentaire: [
+      { axe: "I. Le récit de l'indicible : pathétique par le silence et la retenue", ss: ["La double prétérition : 'pardonnez si j'achève en peu de mots' + 'n'exigez point' — dire en ne disant pas","Les gestes plutôt que les mots : échauffer les mains froides = vie contre mort","La phrase-choc 'Je la perdis' (3 mots) : brièveté = indicible, douleur pure"] },
+      { axe: "II. La mort comme apothéose : Eros et Thanatos, le deuil comme fidélité", ss: ["L'oxymore central : marques d'amour au moment de l'expiration — fusion amour/mort","La survie comme punition divine : 'vie languissante et misérable'","Le renoncement volontaire au bonheur : fidélité funèbre, deuil comme identité permanente"] }
+    ],
+    oral_questions: [
+      { type: "intro", q: "Situez cette scène finale dans l'ensemble du roman.", rep: ["Scène finale de Manon Lescaut, 1731. Manon meurt dans le désert de Louisiane.","C'est l'aboutissement tragique de l'amour impossible de Des Grieux pour Manon.","Narration rétrospective : Des Grieux raconte à Renoncour la mort de celle qu'il aimait."] },
+      { type: "analyse", q: "Analysez comment Prévost construit l'émotion pathétique sans décrire la mort directement.", rep: ["Prétérition : dire qu'on ne peut pas dire → amplifie l'émotion.","Ellipse sur les dernières paroles : le silence dit tout.","Les gestes (mains froides, réchauffées) remplacent les mots : plus émouvant."] },
+      { type: "analyse", q: "Comment la scène final résonne-t-elle avec la scène de la rencontre ?", rep: ["La rencontre = coup de foudre ; la mort = extintion de cette flamme.","Dans les deux scènes, Des Grieux est passif face au destin : il subit.","La prolepse de la rencontre (tous nos malheurs) s'accomplit dans la mort."] },
+      { type: "ouverture", q: "Proposez une ouverture vers un autre texte ou une autre œuvre.", rep: ["Roméo et Juliette (Shakespeare) : même fusion de l'amour et de la mort.","La Nouvelle Héloïse de Rousseau : même amour impossible et sacrifice.","La Rencontre de Prévost : les deux scènes forment un diptyque, la naissance et la mort de l'amour."] }
+    ]
+  }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentText = 0;
+let currentMode = 'fiche';
+let qcmState = {};
+
+// ============================================================
+// RENDER
+// ============================================================
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  renderContent();
+}
+
+function selectText(idx) {
+  currentText = idx;
+  document.querySelectorAll('.sidebar-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+  renderContent();
+}
+
+function renderContent() {
+  const t = TEXTS[currentText];
+  ['fiche','qcm','commentaire','oral'].forEach(m => {
+    document.getElementById('mode-'+m).classList.toggle('active', m===currentMode);
+  });
+  if (currentMode === 'fiche') renderFiche(t);
+  else if (currentMode === 'qcm') renderQCM(t);
+  else if (currentMode === 'commentaire') renderCommentaire(t);
+  else if (currentMode === 'oral') renderOral(t);
+}
+
+function tag(label, color) {
+  return `<span class="tag tag-${color}">${label}</span>`;
+}
+
+function renderFiche(t) {
+  const tags = t.tags.map((l,i) => tag(l, t.tagColors[i])).join('');
+  const mvts = t.mouvements.map(m => `<div class="mvt"><div class="mvt-title">${m.titre}</div><p>${m.texte}</p></div>`).join('');
+  const proc = t.procedes.map(p => `<li>${p}</li>`).join('');
+  const idees = t.idees.map(i => `<li>${i}</li>`).join('');
+  document.getElementById('mode-fiche').innerHTML = `
+    <div class="fiche-hero">
+      <div class="seq-label">${t.seq}</div>
+      <h2>${t.title} — ${t.author}</h2>
+      <div class="meta">${t.meta}</div>
+    </div>
+    <div class="problematique"><strong>Problématique :</strong> ${t.problematique}</div>
+    <div class="grid-2">
+      <div class="card"><h3>Texte</h3><blockquote class="texte">${t.texte}</blockquote></div>
+      <div class="card"><h3>Contexte</h3><p>${t.contexte}</p><br><h3 style="margin-top:8px">Registres</h3><div style="margin-top:6px">${tags}</div></div>
+    </div>
+    <div class="card" style="margin-bottom:12px"><h3>Mouvements du texte</h3>${mvts}</div>
+    <div class="grid-2">
+      <div class="card"><h3>Procédés clés à citer</h3><ul>${proc}</ul></div>
+      <div class="card"><h3>Idées à développer</h3><ul>${idees}</ul></div>
+    </div>
+    <div class="card">
+      <h3>Citation de référence</h3>
+      <div class="quote-block">${t.citation}</div>
+      <p style="font-size:13px;color:var(--ink2)">${t.analyse_citation}</p>
+    </div>
+  `;
+}
+
+function renderQCM(t) {
+  const key = `qcm_${t.id}`;
+  if (!qcmState[key]) qcmState[key] = { answered: {}, score: 0, done: false };
+  const state = qcmState[key];
+
+  const questions = t.qcm.map((q, qi) => {
+    const ans = state.answered[qi];
+    const opts = q.opts.map((o, oi) => {
+      let cls = 'opt-btn';
+      if (ans !== undefined) {
+        cls += ' disabled';
+        if (oi === q.correct) cls += ' correct';
+        else if (oi === ans && ans !== q.correct) cls += ' wrong';
+      }
+      return `<button class="${cls}" onclick="answerQCM(${qi}, ${oi}, ${q.correct})">${o}</button>`;
+    }).join('');
+    const expCls = ans !== undefined ? 'explanation show' + (ans === q.correct ? '' : ' wrong-exp') : 'explanation';
+    const expTxt = ans !== undefined ? (ans === q.correct ? '✓ ' : '✗ ') + q.exp : q.exp;
+    return `
+      <div class="question-card" id="q${t.id}_${qi}">
+        <div class="q-num">Question ${qi+1} / ${t.qcm.length}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="options">${opts}</div>
+        <div class="${expCls}" id="exp${t.id}_${qi}">${expTxt}</div>
+      </div>
+    `;
+  }).join('');
+
+  const scoreHTML = state.done ? `
+    <div class="qcm-score" style="display:block">
+      <h3>${state.score}/${t.qcm.length} — ${state.score >= 4 ? 'Excellent !' : state.score >= 3 ? 'Bien !' : 'À retravailler'}</h3>
+      <p>${state.score >= 4 ? 'Tu maîtrises ce texte. Passe au suivant !' : state.score >= 3 ? 'Bon score ! Relis les points manqués.' : 'Relis la fiche de révision de ce texte.'}</p>
+    </div>
+  ` : '';
+
+  document.getElementById('mode-qcm').innerHTML = `
+    <div class="qcm-header">
+      <h2>QCM — ${t.title}</h2>
+      <p>Testez vos connaissances sur ce texte • ${t.qcm.length} questions</p>
+      <div class="progress-bar" style="margin-top:10px"><div class="progress-fill" style="width:${Object.keys(state.answered).length / t.qcm.length * 100}%"></div></div>
+    </div>
+    ${scoreHTML}
+    ${questions}
+    ${!state.done && Object.keys(state.answered).length === t.qcm.length ? `<button class="btn btn-primary" onclick="finishQCM()">Voir mon score</button>` : ''}
+    <button class="btn btn-secondary" style="margin-top:8px;margin-left:8px" onclick="resetQCM()">Recommencer</button>
+  `;
+}
+
+function answerQCM(qi, oi, correct) {
+  const t = TEXTS[currentText];
+  const key = `qcm_${t.id}`;
+  if (qcmState[key].answered[qi] !== undefined) return;
+  qcmState[key].answered[qi] = oi;
+  if (oi === correct) qcmState[key].score++;
+  renderQCM(t);
+}
+
+function finishQCM() {
+  const t = TEXTS[currentText];
+  qcmState[`qcm_${t.id}`].done = true;
+  renderQCM(t);
+}
+
+function resetQCM() {
+  const t = TEXTS[currentText];
+  qcmState[`qcm_${t.id}`] = { answered: {}, score: 0, done: false };
+  renderQCM(t);
+}
+
+function renderCommentaire(t) {
+  const axes = t.plan_commentaire.map((a, ai) => {
+    const ss = a.ss.map(s => `<li>${s}</li>`).join('');
+    return `
+      <div class="plan-box">
+        <h4>${a.axe}</h4>
+        <ul>${ss}</ul>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('mode-commentaire').innerHTML = `
+    <div class="qcm-header">
+      <h2>Commentaire de texte — ${t.title}</h2>
+      <p>Méthode et plan détaillé pour l'écrit du bac</p>
+    </div>
+    <div class="exercice-card">
+      <h3>Le texte à commenter</h3>
+      <blockquote class="texte">${t.texte}</blockquote>
+    </div>
+    <div class="exercice-card">
+      <h3>Méthode du commentaire en 5 étapes</h3>
+      <ol class="step-list">
+        <li><p><strong>Lire et annoter :</strong> Identifie les procédés (figures de style, registres, structure), les champs lexicaux, les temps verbaux, les pronoms.</p></li>
+        <li><p><strong>Formuler une problématique :</strong> Une question ouverte qui guide la lecture. Ex : <em>${t.problematique}</em></p></li>
+        <li><p><strong>Construire le plan :</strong> 2 ou 3 axes thématiques, chacun avec 2-3 sous-parties appuyées sur des citations.</p></li>
+        <li><p><strong>Rédiger l'introduction :</strong> Présentation de l'auteur/œuvre, situer le passage, énoncer la problématique, annoncer le plan.</p></li>
+        <li><p><strong>Conclure :</strong> Répondre à la problématique, bilan des axes, ouvrir vers un autre texte ou une question plus large.</p></li>
+      </ol>
+    </div>
+    <div class="exercice-card">
+      <h3>Plan proposé pour ce texte</h3>
+      ${axes}
+    </div>
+    <div class="exercice-card">
+      <h3>Entraînement : rédige ton introduction</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Rappel : présentation auteur/œuvre → situation du passage → problématique → annonce du plan</p>
+      <textarea class="user-input" placeholder="Rédigez votre introduction ici..."></textarea>
+      <div style="margin-top:10px">
+        <button class="btn btn-primary" onclick="showIntroGuide(this)">Voir les éléments clés ↓</button>
+      </div>
+      <div id="intro-guide" style="display:none;margin-top:10px">
+        <div class="answer-box">
+          <h4>Éléments indispensables de l'introduction</h4>
+          <ul>
+            <li><strong>Auteur :</strong> ${t.author} — contexte biographique et littéraire</li>
+            <li><strong>Œuvre :</strong> titre, date, genre, contexte</li>
+            <li><strong>Situation :</strong> où se situe ce passage dans l'œuvre ?</li>
+            <li><strong>Problématique :</strong> ${t.problematique}</li>
+            <li><strong>Plan :</strong> ${t.plan_commentaire.map(a => a.axe).join(' / ')}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="exercice-card">
+      <h3>Citation à analyser : exercice de style</h3>
+      <div class="quote-block">${t.citation}</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Identifiez les procédés et leur effet sur le sens</p>
+      <textarea class="user-input" placeholder="Votre analyse de la citation..."></textarea>
+      <div style="margin-top:10px"><button class="btn btn-secondary" onclick="showCitAnalyse(this)">Corrigé →</button></div>
+      <div id="cit-analyse" style="display:none;margin-top:10px">
+        <div class="answer-box"><h4>Analyse de référence</h4><p>${t.analyse_citation}</p></div>
+      </div>
+    </div>
+  `;
+}
+
+function showIntroGuide(btn) {
+  document.getElementById('intro-guide').style.display = 'block';
+  btn.style.display = 'none';
+}
+function showCitAnalyse(btn) {
+  document.getElementById('cit-analyse').style.display = 'block';
+  btn.style.display = 'none';
+}
+
+// ============================================================
+// ORAL STATE & RECORDING
+// ============================================================
+let oralState = {}; // per text: { currentQ, mediaRecorder, audioBlob, transcripts, feedbacks }
+let mediaRecorderRef = null;
+let audioChunks = [];
+
+function getOralState(t) {
+  if (!oralState[t.id]) {
+    oralState[t.id] = { currentQ: 0, audioBlob: null, transcripts: {}, feedbacks: {} };
+  }
+  return oralState[t.id];
+}
+
+// Extended oral questions per text (10 per text)
+function getExtendedQuestions(t) {
+  const base = t.oral_questions;
+  const extra = EXTRA_ORAL[t.id] || [];
+  return [...base, ...extra];
+}
+
+const EXTRA_ORAL = {
+  0: [ // Sensation
+    { type: 'lecture', q: "Lisez le poème à voix haute en respectant les groupes de souffle et les liaisons.", rep: ["Lire sans précipitation, en respectant la ponctuation.","Valoriser les allitérations : douceur du [f] et du [v].","La voix doit monter sur 'l'amour infini me montera dans l'âme'."] },
+    { type: 'procede', q: "Identifiez et commentez une figure de style précise du premier quatrain.", rep: ["Synesthésie : 'picoté par les blés' (toucher), 'soirs bleus' (vue), 'fraîcheur' (toucher).","Allitération en [f] dans 'fouler', 'fraîcheur', 'tête' → fluidité, douceur.","Futur de projection : 'j'irai', 'j'en sentirai', 'je laisserai'."] },
+    { type: 'analyse', q: "En quoi ce poème anticipe-t-il la lettre du Voyant ?", rep: ["Rimbaud dit plus tard : 'Je est un autre'. Ici, le moi se dissout.","La dissolution de la conscience ('je ne penserai rien') anticipe le dérèglement des sens.","La nature remplace la raison : c'est le programme du poète voyant."] },
+    { type: 'analyse', q: "Quel est le rôle de la comparaison finale avec la femme ?", rep: ["La nature est féminisée : relation intime, sensuelle, chaleureuse.","La femme = figure du bonheur simple et concret.","Rimbaud met la nature et le corps féminin sur le même plan de plénitude."] },
+    { type: 'ouverture', q: "Comparez Sensation au Mal : que révèle ce contraste sur la vision de Rimbaud ?", rep: ["Sensation : nature bienfaisante, refuge du poète.","Le Mal : nature mutilée, blessée par la guerre des hommes.","Les deux visions coexistent chez Rimbaud : la nature est à la fois paradis et victime."] },
+    { type: 'procede', q: "Quel est l'effet du rythme et des enjambements dans ce poème ?", rep: ["Les enjambements (ex. v.1-2) miment le mouvement de la marche, l'élan du corps.","Le rythme irrégulier = promenade libre, pas de contrainte formelle.","Contraste avec le sonnet classique : Rimbaud libère le vers comme il veut libérer le corps."] },
+  ],
+  1: [ // Le Mal
+    { type: 'lecture', q: "Lisez le sonnet en marquant bien l'opposition entre les quatrains et les tercets.", rep: ["Quatrains : ton grave, lent, pesant → la destruction.","Tercets : ton plus acéré, ironique → la satire de Dieu.","Bien marquer le tournant au vers 9 : 'Il est un Dieu...'"] },
+    { type: 'procede', q: "Analysez la structure temporelle du sonnet : comment le temps s'organise-t-il ?", rep: ["'Tandis que' = présent de la guerre, durée éprouvante.","Les tercets : description atemporelle de Dieu (présent de vérité générale).","Opposition : le temps de la mort (provisoire) / le temps de Dieu (éternel)."] },
+    { type: 'analyse', q: "Pourquoi La Nature est-elle apostrophée avec une majuscule et un tiret ?", rep: ["La majuscule = personnification de la Nature comme divinité bienveillante.","Le tiret = aparté, la Nature est prise à témoin, interpellée directement.","Contraste avec Dieu : la Nature est sensible (elle a fait les hommes), Dieu est indifférent."] },
+    { type: 'analyse', q: "Comment Rimbaud utilise-t-il la couleur dans ce poème ?", rep: ["'Crachats rouges' = le sang, la violence.","'Écarlates ou verts' = les uniformes militaires, chaos visuel.","L'or des calices dans les tercets : luxe de l'Église face à la boue des champs de bataille."] },
+    { type: 'procede', q: "Quelle est la valeur de l'exclamation 'Pauvres morts !' ?", rep: ["Exclamation pathétique : Rimbaud exprime sa compassion.","C'est un aparté : le poète sort du tableau pour exprimer son indignation morale.","Contraste avec le cynisme du roi qui 'raille' → deux attitudes face à la mort."] },
+    { type: 'ouverture', q: "Faites le lien avec la poésie de Victor Hugo (Les Châtiments).", rep: ["Hugo : même révolte politique et satirique contre les puissants (Napoléon III).","Rimbaud va plus loin : il attaque Dieu lui-même, pas seulement les hommes.","Les deux poètes utilisent le sonnet ou l'ode pour en faire une arme de combat."] },
+  ],
+  2: [ // Transsibérien
+    { type: 'lecture', q: "Lisez un extrait du poème en faisant sentir le rythme du train et de la pensée.", rep: ["Vers libres : laisser la voix suivre le souffle de l'énumération.","Accélérer sur les anaphores de 'tous/toutes'.","Marquer les pauses sur 'J'avais faim' et 'J'aurais voulu'."] },
+    { type: 'procede', q: "Analysez la métaphore du Kremlin 'gâteau tartare'. Pourquoi cette image ?", rep: ["Vision subjective et enfantine : Moscou vue par un adolescent affamé.","Le gâteau = désir, gourmandise, fantasme.","L'or et le miel → synesthésies : la ville est comestible, on peut la dévorer."] },
+    { type: 'analyse', q: "Qu'est-ce que le 'simultanéisme' et comment se manifeste-t-il ici ?", rep: ["Simultanéisme = tout arrive en même temps, les sens, les espaces, les temps se mêlent.","Anaphores d'accumulation : 'tous les jours, toutes les femmes, tous les verres'.","Forme du poème original (accordéon + couleurs) : l'espace et le temps fusionnent."] },
+    { type: 'analyse', q: "Comment Cendrars construit-il la figure du poète adolescent ?", rep: ["L'aveu paradoxal : 'j'étais si mauvais poète' alors qu'il écrit un grand poème.","L'ardeur et la folie : 'mon adolescence était si ardente et si folle'.","La boulimie du monde : tout vouloir, tout voir, tout boire → énergie créatrice."] },
+    { type: 'procede', q: "Quelle est la valeur du conditionnel passé 'j'aurais voulu' ?", rep: ["Conditionnel passé = désir irréalisé, regret.","L'adolescent rêvait mais ne pouvait pas encore tout saisir → la création naît du manque.","Contraste avec les futurs de Rimbaud dans Sensation : désir projeté vs désir regretté."] },
+    { type: 'ouverture', q: "Comparez Cendrars à Apollinaire (Zone ou Le Pont Mirabeau).", rep: ["Apollinaire : même modernité poétique, même mélange des temps et des espaces.","Zone : même errance dans la ville moderne, même rupture avec la poésie classique.","Différence : Cendrars va vers l'exotisme/l'extérieur ; Apollinaire reste dans la mélancolie parisienne."] },
+  ],
+  3: [ // Loup et Chien
+    { type: 'lecture', q: "Lisez le dialogue final entre le Loup et le Chien en lui donnant un rythme théâtral.", rep: ["La stichomythie : rendre les répliques courtes et vives, comme au théâtre.","Le Loup : ton de plus en plus bref, incrédule.","Le Chien : embarrassé, hésitant, euphémismes."] },
+    { type: 'procede', q: "Analysez le rôle de la versification dans la fable.", rep: ["Vers mêlés : alternance d'alexandrins et d'octosyllabes selon le mouvement.","Les vers courts pour les répliques vives du dialogue.","L'alexandrin pour les descriptions + la chute lapidaire du dernier vers."] },
+    { type: 'analyse', q: "Comment La Fontaine se moque-t-il subtilement du Chien ?", rep: ["Les euphémismes du Chien ('rien', 'peu de chose') le ridiculisent.","Le col pelé = il a lui-même honte de sa condition.","La Fontaine ne juge pas explicitement : c'est l'ironie de la situation qui condamne."] },
+    { type: 'analyse', q: "Quel est le public visé par La Fontaine et quel message politique envoie-t-il ?", rep: ["Dédié au Dauphin mais lu par les courtisans de Louis XIV.","Message subtil : la servitude dorée de la cour = le chien gras avec son collier.","La Fontaine ne peut pas critiquer ouvertement le roi → la fable comme arme indirecte."] },
+    { type: 'procede', q: "Commentez la chute : 'Cela dit, maître Loup s'enfuit, et court encor.'", rep: ["Vers bref après les longs échanges → effet de rupture et de légèreté.","'Court encor' = le Loup court encore, la liberté est mouvement perpétuel.","La fuite = une décision, pas une peur : le Loup choisit la liberté."] },
+    { type: 'ouverture', q: "Faites le lien avec Le Discours de la servitude volontaire de La Boétie.", rep: ["La Boétie : 'Soyez résolus à ne plus servir et vous serez libres.'","Le Loup = celui qui applique le conseil de La Boétie.","Le Chien = l'homme qui a cédé à la servitude volontaire par attrait du confort."] },
+  ],
+  4: [ // Apostrophe
+    { type: 'lecture', q: "Lisez l'apostrophe initiale avec l'indignation qu'elle requiert.", rep: ["Voix forte, accusatrice sur 'Pauvres gens et misérables peuples'.","Accélérer sur les énumérations des pillages.","Baisser la voix, plus calme mais ferme sur la conclusion."] },
+    { type: 'procede', q: "Analysez la construction des questions rhétoriques : quel est leur effet ?", rep: ["Chaque question est une démonstration déguisée : 'D'où a-t-il pris ces yeux ?'.","L'accumulation épuise le lecteur : toutes les objections sont réfutées.","La réponse est toujours implicitement 'de vous' → responsabilisation totale."] },
+    { type: 'analyse', q: "Comment La Boétie construit-il son ethos (sa crédibilité) dans ce texte ?", rep: ["Il parle au nom du 'nous' : il s'inclut dans le collectif humain.","Il se pose en défenseur de la raison et de la nature.","Sa jeunesse (16 ans) est paradoxalement une force : l'innocence qui voit clair."] },
+    { type: 'analyse', q: "Pourquoi la conclusion est-elle si brève après l'accumulation rhétorique ?", rep: ["Effet de décompression après la tension : la solution est simple.","La brièveté de la formule = facilité de l'acte : pas de révolution, juste une décision.","Force de la formule lapidaire : elle reste en mémoire, comme un slogan."] },
+    { type: 'procede', q: "Quelle est la valeur des images de pillage et de rapine ?", rep: ["Elles rendent la servitude concrète et insupportable pour le lecteur.","Gradation : récoltes, maisons, filles, enfants → on pille jusqu'aux êtres humains.","Ces images provoquent la révolte émotionnelle (movere) avant l'argument logique."] },
+    { type: 'ouverture', q: "Comparez ce texte à la Déclaration des droits de l'homme de 1789.", rep: ["La Boétie anticipe de 250 ans la notion de liberté naturelle et égale pour tous.","1789 : 'Les hommes naissent libres et égaux en droits' = la thèse de La Boétie.","Différence : La Boétie convainc par le discours, 1789 légifère."] },
+  ],
+  5: [ // Les Bêtes
+    { type: 'lecture', q: "Lisez le distique final avec l'émotion pathétique qu'il requiert.", rep: ["Ralentir sur les bœufs 'sous le poids du joug' → lourdeur, accablement.","La rime (geignent/plaignent) doit sonner : allitération en G.","Une pause avant le distique : il faut que le changement de registre soit sensible."] },
+    { type: 'procede', q: "Analysez la personnification des animaux : comment fonctionne-t-elle ?", rep: ["L'éléphant 'marchande', a un 'désir' et de 'l'esprit' → lexique humain appliqué à l'animal.","Le cheval 'ronge', 'rue' → verbes d'action volontaire, de résistance délibérée.","La personnification élève l'animal et rabaisse l'homme qui lui est comparé."] },
+    { type: 'analyse', q: "Expliquez les trois registres de la rhétorique humaniste utilisés ici.", rep: ["Docere (enseigner) : démonstration logique avec les exemples d'animaux.","Placere (plaire) : variété des exemples, pittoresque, anecdotes.","Movere (émouvoir) : le distique rimé final, la plainte des bœufs et des oiseaux."] },
+    { type: 'analyse', q: "En quoi les hommes se retrouvent-ils dans le rôle du tyran ?", rep: ["Ce sont les hommes qui chassent l'éléphant pour ses dents.","Ce sont les hommes qui appâtent et dompent le cheval.","La Boétie inclut son lecteur dans le 'nous' des oppresseurs → retournement."] },
+    { type: 'procede', q: "Pourquoi La Boétie cite-t-il ses propres vers à la fin ?", rep: ["Polyphonie : il introduit une autre voix, poétique, après la prose argumentative.","Autorité de l'auteur sur lui-même : légitimité de la citation.","Le passage de la prose à la poésie = passage de la raison à l'émotion."] },
+    { type: 'ouverture', q: "Faites le lien avec le fabliau ou la fable comme genre argumentatif.", rep: ["La fable (La Fontaine) use aussi des animaux pour défendre la liberté.","Les animaux chez La Boétie ne sont pas comiques comme chez La Fontaine : ils sont tragiques.","Les deux genres partagent la même stratégie : l'animal comme miroir de l'humain."] },
+  ],
+  6: [ // Merteuil
+    { type: 'lecture', q: "Lisez l'ouverture de la lettre en incarnant l'orgueil froid de Merteuil.", rep: ["Voix posée, maîtrisée, sans émotion excessive.","Insister sur 'moi' : c'est le mot-clé de toute la lettre.","Légère ironie sur 'ces autres femmes' → condescendance élégante."] },
+    { type: 'procede', q: "Analysez le champ lexical de la construction et du travail dans ce texte.", rep: ["'Créés', 'ouvrage', 'réflexions', 'tâchai', 'étudiais' → Merteuil est une artisane de soi.","Contraste avec les autres femmes : leurs principes sont 'reçus au hasard'.","Merteuil = auto-didacte du moi, philosophe pratique."] },
+    { type: 'analyse', q: "Comment Laclos dénonce-t-il la condition des femmes au XVIIIe siècle par ce texte ?", rep: ["La jeune fille est 'vouée par état au silence et à l'inaction' → dénonciation claire.","Merteuil retourne la contrainte en stratégie : le silence devient observation.","Laclos montre que si les femmes ont des armes si dangereuses, c'est parce qu'on leur a tout refusé."] },
+    { type: 'analyse', q: "Peut-on voir Merteuil comme un personnage tragique ?", rep: ["Tragique : elle finira ruinée, défigurée par la petite vérole, exilée.","Tout ce qu'elle a construit s'effondre : sa construction de soi est fragile.","Laclos montre que même la liberté conquise par la ruse est condamnée dans cette société."] },
+    { type: 'procede', q: "Analysez l'accumulation des verbes d'action au passé composé.", rep: ["'J'ai su', 'j'essayai', 'je tâchai', 'j'ai su prendre' → liste des apprentissages.","Effet de méthode, de discipline : chaque étape est une conquête.","Le passé composé = actions accomplies, acquis définitifs : un bilan de puissance."] },
+    { type: 'ouverture', q: "Comparez Merteuil à une figure féministe contemporaine ou à Simone de Beauvoir.", rep: ["De Beauvoir (Le Deuxième Sexe) : 'On ne naît pas femme, on le devient'.","Merteuil incarne cette phrase 200 ans avant : elle se construit contre la naissance.","Différence : de Beauvoir appelle à la révolte collective, Merteuil choisit la ruse individuelle."] },
+  ],
+  7: [ // La Rencontre
+    { type: 'lecture', q: "Lisez la scène du coup de foudre avec le mélange de naïveté et de passion.", rep: ["La voix doit changer entre avant (calme, sage) et après la rencontre (enflammée).","Hésitation sur 'Hélas !' en début → regret, gravité.","Accélérer légèrement sur 'je me trouvai enflammé tout d'un coup'."] },
+    { type: 'procede', q: "Analysez la structure de la phrase du coup de foudre : 'moi... moi, dis-je...'", rep: ["La répétition de 'moi' = insistance sur la rupture avec son identité habituelle.","La incise 'dis-je' = souligne la stupéfaction du narrateur face à lui-même.","Construction crescendo : l'anaphore + la gradation mènent à 'enflammé jusqu'au transport'."] },
+    { type: 'analyse', q: "Comment le récit rétrospectif crée-t-il une ironie dramatique dans cette scène ?", rep: ["Des Grieux sait ce qui va arriver : il le dit avec le 'Hélas !' initial.","Le lecteur aussi sait (c'est le début du roman-mémoires) : double ironie.","Cette connaissance du futur rend la rencontre encore plus tragique car inévitable."] },
+    { type: 'analyse', q: "Quel portrait de Manon se dessine dans cette scène ?", rep: ["Manon est peu décrite physiquement → mystère, projection du désir de Des Grieux.","Elle est 'expérimentée' alors qu'elle est plus jeune : déséquilibre inquiétant.","Son 'penchant au plaisir' est annoncé dès la rencontre → fatalité du personnage."] },
+    { type: 'procede', q: "Quelle est la valeur de l'hyperbole 'enflammé jusqu'au transport' ?", rep: ["Métaphore du feu : l'amour comme incendie soudain et destructeur.","'Jusqu'au transport' = jusqu'à la perte de soi, de la raison.","Rupture lexicale : le vocabulaire de la passion remplace celui de la sagesse."] },
+    { type: 'ouverture', q: "Comparez cette scène à une scène de coup de foudre dans un autre roman.", rep: ["Stendhal, Le Rouge et le Noir : Julien voit Mme de Rênal, même soudaineté.","Flaubert, L'Éducation sentimentale : Frédéric voit Mme Arnoux, même médiocrité du lieu.","Dans tous les cas : le coup de foudre = perte de contrôle, le monde bascule."] },
+  ],
+  8: [ // La Mort de Manon
+    { type: 'lecture', q: "Lisez la scène de la mort en respectant les silences et la voix brisée de Des Grieux.", rep: ["Voix lente, fatiguée, comme si raconter épuise.","Long silence avant 'Je la perdis' : laisser le vide parler.","'c'est tout ce que j'ai la force de vous apprendre' → voix qui se brise."] },
+    { type: 'procede', q: "Analysez le paradoxe de la prétérition dans ce passage.", rep: ["'N'exigez point de moi que je vous décrive...' = dire en disant qu'on ne dira pas.","L'intensité de la douleur est exprimée par son refus d'être exprimée.","Plus efficace que toute description : le lecteur imagine le pire."] },
+    { type: 'analyse', q: "Comment la mort de Manon est-elle présentée comme une apothéose de l'amour ?", rep: ["Elle meurt en donnant 'des marques d'amour' → l'amour survit à la mort.","Le désert de Louisiane = espace hors du monde, hors de la société : l'amour seul subsiste.","La mort purifie l'amour de toutes ses compromissions passées."] },
+    { type: 'analyse', q: "Que signifie la phrase 'Le Ciel ne me trouva sans doute point assez rigoureusement puni' ?", rep: ["Des Grieux interprète sa survie comme une punition supplémentaire.","Le registre religieux (Ciel, punition) montre que Des Grieux moralise sa propre histoire.","Ironie tragique : il aurait préféré mourir avec Manon."] },
+    { type: 'procede', q: "Analysez la brièveté stylistique de 'Je la perdis' après l'accumulation.", rep: ["Trois mots seulement → la mort est inexprimable, on ne peut que la constater.","Après les longues phrases préparatoires, la chute est d'une violence sourde.","C'est la phrase la plus courte pour désigner l'événement le plus grand : économie = pathétique."] },
+    { type: 'ouverture', q: "Faites le lien avec la littérature baroque et le thème de l'Eros/Thanatos.", rep: ["Eros (l'amour) et Thanatos (la mort) fusionnent dans la scène finale.","Tradition baroque : l'amour le plus absolu est toujours lié à la mort.","Roméo et Juliette, Tristan et Iseut : les grands amours littéraires sont tragiques."] },
+  ],
+};
+
+function renderOral(t) {
+  const state = getOralState(t);
+  const allQ = getExtendedQuestions(t);
+  const q = allQ[state.currentQ];
+  const typeMap = { intro: 'type-intro', analyse: 'type-analyse', ouverture: 'type-ouverture', lecture: 'type-lecture', procede: 'type-procede' };
+  const labelMap = { intro: 'Introduction', analyse: 'Analyse', ouverture: 'Ouverture', lecture: 'Lecture à voix haute', procede: 'Procédé' };
+
+  const navBtns = allQ.map((_, i) => {
+    let cls = 'q-nav-btn';
+    if (i === state.currentQ) cls += ' active-q';
+    else if (state.feedbacks[i]) cls += ' done-q';
+    return `<button class="${cls}" onclick="jumpToQ(${i})" title="${allQ[i].q.substring(0,40)}...">${i+1}</button>`;
+  }).join('');
+
+  const hasFeedback = state.feedbacks[state.currentQ];
+  const hasTranscript = state.transcripts[state.currentQ];
+
+  const feedbackHTML = hasFeedback ? `
+    <div class="ai-feedback">
+      <div class="ai-feedback-header">
+        <span>🤖 Correction IA</span>
+        <span class="score-badge ${getScoreClass(hasFeedback.score)}">${hasFeedback.score}/5</span>
+      </div>
+      <div class="ai-feedback-body"><p>${hasFeedback.text}</p></div>
+    </div>
+  ` : '';
+
+  const transcriptHTML = hasTranscript ? `
+    <div style="margin-bottom:8px">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:4px">Ce que vous avez dit</div>
+      <div class="transcript-box">${hasTranscript}</div>
+    </div>
+  ` : '';
+
+  document.getElementById('mode-oral').innerHTML = `
+    <div class="qcm-header">
+      <h2>Oral du Bac — ${t.title}</h2>
+      <p>${allQ.length} questions • Enregistrez votre réponse, l'IA la corrige</p>
+    </div>
+
+    <div class="tips-box">
+      <h3>💡 Comment utiliser ce mode</h3>
+      <ul>
+        <li>Lisez la question, prenez <strong>30 secondes</strong> de réflexion.</li>
+        <li>Cliquez sur <strong>🎙️ Enregistrer</strong> et répondez à voix haute comme à l'oral du bac.</li>
+        <li>Cliquez sur <strong>⏹ Stop</strong>, puis <strong>Faire corriger par l'IA</strong>.</li>
+        <li>L'IA analyse votre réponse et vous donne une note et des conseils précis.</li>
+      </ul>
+    </div>
+
+    <div class="exercice-card" style="margin-bottom:10px">
+      <h3>Problématique du texte</h3>
+      <div class="problematique" style="margin-bottom:0;font-size:13px">${t.problematique}</div>
+    </div>
+
+    <div style="margin-bottom:10px">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:8px">Navigation — ${Object.keys(state.feedbacks).length}/${allQ.length} questions corrigées</div>
+      <div class="q-nav">${navBtns}</div>
+    </div>
+
+    <div class="rec-card" id="rec-card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <span class="q-type-badge ${typeMap[q.type] || 'type-analyse'}">${labelMap[q.type] || q.type}</span>
+        <span style="font-size:11px;color:var(--muted)">Question ${state.currentQ + 1} / ${allQ.length}</span>
+      </div>
+      <div class="rec-question-text">${q.q}</div>
+
+      <div class="rec-controls">
+        <button class="rec-btn rec-btn-record" id="btn-rec" onclick="startRecording()">🎙️ Enregistrer</button>
+        <button class="rec-btn rec-btn-stop" id="btn-stop" onclick="stopRecording()" disabled>⏹ Stop</button>
+        <button class="rec-btn rec-btn-play" id="btn-play" onclick="playRecording()" ${state.audioBlob ? '' : 'disabled'} style="${state.audioBlob?'':'display:none'}">▶ Réécouter</button>
+        <div class="rec-status" id="rec-status"></div>
+      </div>
+
+      ${transcriptHTML}
+
+      <div id="analyse-zone">
+        ${state.audioBlob && !hasFeedback ? `<button class="rec-btn rec-btn-analyse" onclick="analyseWithAI()">✨ Faire corriger par l'IA</button>` : ''}
+        ${feedbackHTML}
+      </div>
+
+      <div id="ai-loading" style="display:none;padding:12px 0">
+        <div style="font-size:13px;color:var(--muted)">L'IA analyse votre réponse <span class="loading-dots"><span>.</span><span>.</span><span>.</span></span></div>
+      </div>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <button class="btn btn-secondary" onclick="toggleHint()">💡 Indices de réponse</button>
+        <div style="display:flex;gap:8px">
+          ${state.currentQ > 0 ? `<button class="btn btn-secondary" onclick="jumpToQ(${state.currentQ-1})">← Précédente</button>` : ''}
+          ${state.currentQ < allQ.length-1 ? `<button class="btn btn-primary" onclick="jumpToQ(${state.currentQ+1})">Suivante →</button>` : '<span style="font-size:13px;color:var(--green);font-weight:600">✓ Toutes les questions !</span>'}
+        </div>
+      </div>
+      <div class="hint-box" id="hint-box">
+        <strong>Éléments attendus :</strong><br>
+        ${q.rep.map(r => '• ' + r).join('<br>')}
+      </div>
+    </div>
+  `;
+}
+
+function getScoreClass(score) {
+  if (score >= 5) return 'score-excellent';
+  if (score >= 4) return 'score-bien';
+  if (score >= 3) return 'score-moyen';
+  return 'score-insuffisant';
+}
+
+function jumpToQ(i) {
+  const t = TEXTS[currentText];
+  const state = getOralState(t);
+  // reset audio for new question
+  state.audioBlob = null;
+  state.currentQ = i;
+  renderOral(t);
+}
+
+function toggleHint() {
+  const el = document.getElementById('hint-box');
+  el.classList.toggle('show');
+}
+
+// ---- RECORDING ----
+function startRecording() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert("Votre navigateur ne supporte pas l'enregistrement audio. Essayez Chrome ou Firefox.");
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+    audioChunks = [];
+    mediaRecorderRef = new MediaRecorder(stream);
+    mediaRecorderRef.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorderRef.onstop = () => {
+      const blob = new Blob(audioChunks, { type: 'audio/webm' });
+      const t = TEXTS[currentText];
+      oralState[t.id].audioBlob = blob;
+      stream.getTracks().forEach(tr => tr.stop());
+      renderOral(t);
+    };
+    mediaRecorderRef.start();
+    document.getElementById('btn-rec').disabled = true;
+    document.getElementById('btn-stop').disabled = false;
+    document.getElementById('rec-status').innerHTML = '<div class="rec-dot"></div><span>Enregistrement en cours...</span>';
+  }).catch(err => {
+    alert("Accès au microphone refusé. Autorisez l'accès dans les paramètres de votre navigateur.");
+  });
+}
+
+function stopRecording() {
+  if (mediaRecorderRef && mediaRecorderRef.state !== 'inactive') {
+    mediaRecorderRef.stop();
+    document.getElementById('rec-status').innerHTML = '';
+  }
+}
+
+function playRecording() {
+  const t = TEXTS[currentText];
+  const state = getOralState(t);
+  if (!state.audioBlob) return;
+  const url = URL.createObjectURL(state.audioBlob);
+  const audio = new Audio(url);
+  audio.play();
+}
+
+// ---- AI ANALYSIS ----
+async function analyseWithAI() {
+  const t = TEXTS[currentText];
+  const state = getOralState(t);
+  const q = getExtendedQuestions(t)[state.currentQ];
+
+  document.getElementById('ai-loading').style.display = 'block';
+  document.getElementById('analyse-zone').style.display = 'none';
+
+  // Transcription via Web Speech API (client-side) or use the blob
+  // Since we can't use Whisper directly, we use SpeechRecognition for live, or ask user to type
+  // We'll use a smart fallback: try Web Speech API transcription, then fall back to text input
+  let transcript = state.transcripts[state.currentQ];
+
+  if (!transcript) {
+    // Prompt user to type their answer as fallback for transcription
+    transcript = await askForTranscript(q.q);
+    if (!transcript) {
+      document.getElementById('ai-loading').style.display = 'none';
+      document.getElementById('analyse-zone').style.display = 'block';
+      return;
+    }
+    state.transcripts[state.currentQ] = transcript;
+  }
+
+  const GROQ_API_KEY = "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";
+  try {
+    const prompt = buildOralPrompt(t, q, transcript);
+    const resp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${GROQ_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: "llama-3.3-70b-versatile",
+        max_tokens: 1000,
+        temperature: 0.7,
+        messages: [
+          {
+            role: "system",
+            content: `Tu es un professeur de français expert en préparation au bac de français (oral). Tu analyses des réponses d'élèves de terminale avec bienveillance mais précision. Tu donnes toujours :
+1. Une note sur 5 (nombre entier)
+2. Les points forts (2-3 points)
+3. Les points à améliorer (2-3 points)
+4. Un conseil concret pour la prochaine fois
+Format de réponse OBLIGATOIRE: commence par "NOTE:X/5" sur la première ligne (remplace X par la note), puis continue.`
+          },
+          { role: "user", content: prompt }
+        ]
+      })
+    });
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error.message || "Erreur API Groq");
+    const text = data.choices?.[0]?.message?.content || "Erreur : réponse vide.";
+    const scoreMatch = text.match(/NOTE:\s*(\d)\/5/i);
+    const score = scoreMatch ? parseInt(scoreMatch[1]) : 3;
+    const cleanText = text.replace(/NOTE:\s*\d\/5/i, '').trim();
+    state.feedbacks[state.currentQ] = { text: cleanText, score };
+  } catch (e) {
+    let errMsg = "❌ Erreur de connexion.";
+    if (e.message && (e.message.includes("401") || e.message.includes("invalid_api_key"))) errMsg = "❌ Clé API invalide.";
+    else if (e.message && e.message.includes("429")) errMsg = "⏳ Trop de requêtes. Attendez quelques secondes et réessayez.";
+    else errMsg = "❌ Erreur : " + (e.message || "inconnue");
+    state.feedbacks[state.currentQ] = { text: errMsg, score: 0 };
+  }
+
+  document.getElementById('ai-loading').style.display = 'none';
+  renderOral(t);
+}
+
+function buildOralPrompt(t, q, transcript) {
+  const expectedPoints = q.rep.join('\n- ');
+  return `TEXTE ÉTUDIÉ: "${t.title}" de ${t.author}
+PROBLÉMATIQUE: ${t.problematique}
+QUESTION POSÉE (type: ${q.type}): ${q.q}
+ÉLÉMENTS ATTENDUS:
+- ${expectedPoints}
+
+RÉPONSE DE L'ÉLÈVE:
+"${transcript}"
+
+Analyse cette réponse d'oral de bac français. L'élève est en terminale. Sois bienveillant mais précis. Cite des extraits de sa réponse pour justifier ton évaluation.`;
+}
+
+async function askForTranscript(question) {
+  return new Promise((resolve) => {
+    // Create a modal overlay
+    const overlay = document.createElement('div');
+    overlay.style.cssText = `position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;`;
+    overlay.innerHTML = `
+      <div style="background:#fff;border-radius:12px;padding:1.5rem;max-width:520px;width:90%;font-family:'Source Sans 3',sans-serif">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#7a7a9a;margin-bottom:8px">Transcription de votre réponse</div>
+        <div style="font-size:14px;font-weight:500;color:#1a1a2e;margin-bottom:12px;background:#f5ecd4;border-radius:8px;padding:8px 12px;border-left:3px solid #c9a84c">${question}</div>
+        <p style="font-size:13px;color:#7a7a9a;margin-bottom:10px">Tapez ou collez ici ce que vous venez de dire à l'oral (la transcription automatique n'est pas disponible dans ce navigateur) :</p>
+        <textarea id="manual-transcript" style="width:100%;min-height:100px;border:1.5px solid #e2e0d8;border-radius:8px;padding:10px;font-size:13.5px;font-family:'Source Sans 3',sans-serif;resize:vertical;outline:none" placeholder="Tapez votre réponse ici..."></textarea>
+        <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+          <button onclick="this.closest('div[style*=fixed]').remove();window._transcriptResolve(null)" style="padding:8px 16px;border-radius:8px;border:1.5px solid #e2e0d8;background:transparent;cursor:pointer;font-family:'Source Sans 3',sans-serif">Annuler</button>
+          <button onclick="const v=document.getElementById('manual-transcript').value.trim();if(v){this.closest('div[style*=fixed]').remove();window._transcriptResolve(v);}" style="padding:8px 16px;border-radius:8px;border:none;background:#2d7a5f;color:#fff;cursor:pointer;font-weight:600;font-family:'Source Sans 3',sans-serif">Valider et corriger ✨</button>
+        </div>
+      </div>`;
+    window._transcriptResolve = resolve;
+    document.body.appendChild(overlay);
+  });
+}
+
+function toggleAnswer(btn, id) {
+  const el = document.getElementById(id);
+  const isOpen = el.classList.contains('show');
+  el.classList.toggle('show', !isOpen);
+  btn.textContent = isOpen ? 'Voir les éléments de réponse ↓' : 'Masquer ↑';
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderContent();
+</script>
+</body>
+</html>
